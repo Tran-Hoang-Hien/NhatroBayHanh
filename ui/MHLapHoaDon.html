@@ -317,6 +317,14 @@
           thongBao(json.error || 'Lập hóa đơn thất bại.', 'err');
           return;
         }
+        const cbbKy = document.getElementById('cbbLocKy');
+        if (kyHoaDon && ![...cbbKy.options].some((o) => o.value === kyHoaDon)) {
+          const opt = document.createElement('option');
+          opt.value = kyHoaDon;
+          opt.textContent = `Kỳ ${kyHoaDon}`;
+          cbbKy.appendChild(opt);
+        }
+        cbbKy.value = kyHoaDon;
         thongBao(`Đã lập hóa đơn ${maHoaDon} (Tổng: ${dinhDangTien(json.data.tongHoaDon)}) thành công!`, 'ok');
         await taiDanhSachHoaDon();
       } catch (err) {

@@ -19,11 +19,16 @@ app.get('/', (req, res) => {
   res.redirect('/MHDangNhap.html');
 });
 
-// 1. Đăng nhập
+// 1. Đăng nhập & Đăng ký
 app.post('/api/dang-nhap', async (req, res) => {
   const { maND, matKhau, vaiTro } = req.body || {};
   const kq = await KhachThue.dangNhap(maND, matKhau, vaiTro);
   res.status(kq.ok ? 200 : 401).json(kq);
+});
+
+app.post('/api/dang-ky', async (req, res) => {
+  const kq = await KhachThue.dangKy(req.body);
+  res.status(kq.ok ? 201 : 400).json(kq);
 });
 
 // Hỗ trợ danh sách khách thuê cho màn hình Hợp đồng

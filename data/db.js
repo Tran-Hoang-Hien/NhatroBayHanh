@@ -125,6 +125,9 @@ function chaySQLDemo(sql, params = []) {
     return demoState.users.filter((u) => u.maND === params[0] && u.matKhau === params[1] && (!params[2] || u.vaiTro === params[2]));
   }
   if (s.startsWith('INSERT INTO "NguoiDung"')) {
+    if (demoState.users.some((x) => x.maND.toLowerCase() === String(params[0]).toLowerCase())) {
+      throw new Error(`Mã người dùng "${params[0]}" đã tồn tại.`);
+    }
     const u = { maND: params[0], matKhau: params[1], hoTen: params[2], soDienThoai: params[3], vaiTro: params[4], maPhong: null };
     demoState.users.push(u);
     return [u];
@@ -193,6 +196,9 @@ function chaySQLDemo(sql, params = []) {
   }
 
   if (s.startsWith('INSERT INTO "PhongTro"')) {
+    if (demoState.phongs.some((x) => x.maPhong.toLowerCase() === String(params[0]).toLowerCase())) {
+      throw new Error(`Mã phòng "${params[0]}" đã tồn tại.`);
+    }
     const p = { maPhong: params[0], tenPhong: params[1], tang: params[2], giaThue: params[3], trangThai: params[4], maChuTro: params[5] };
     demoState.phongs.push(p);
     return [p];
@@ -263,7 +269,15 @@ function chaySQLDemo(sql, params = []) {
   }
 
   if (s.includes('FROM "BaoCao"')) {
-    return demoState.baoCaos.filter((b) => b.kyBaoCao === params[0]);
+    const ky = params[0];
+    const tongChiPhiSC = demoState.suCos
+      .filter((sc) => !ky || String(sc.ngayBao || '').startsWith(ky))
+      .reduce((acc, sc) => acc + Number(sc.chiPhiSuaChua || 0), 0);
+    const saved = demoState.baoCaos.find((b) => b.kyBaoCao === ky);
+    if (saved) {
+      return [{ ...saved, chiPhiSuaSuCo: tongChiPhiSC || saved.chiPhiSuaSuCo }];
+    }
+    return [{ maBaoCao: 'BC_' + (ky || 'ALL'), kyBaoCao: ky || '', chiPhiSuaSuCo: tongChiPhiSC }];
   }
   if (s.includes('SUM("tongHoaDon")')) {
     const list = params.length ? demoState.hoaDons.filter((h) => h.kyHoaDon === params[0]) : demoState.hoaDons;

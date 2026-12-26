@@ -58,6 +58,9 @@ class KhachThue {
       if (!duLieu.maND || !duLieu.hoTen) {
         return { ok: false, data: null, error: 'Vui lòng nhập đầy đủ mã khách thuê và họ tên.' };
       }
+      if (duLieu.matKhau !== undefined && String(duLieu.matKhau).length < 4) {
+        return { ok: false, data: null, error: 'Mật khẩu phải có ít nhất 4 ký tự.' };
+      }
       const daTao = await KhachThueDB.themKhachThue({
         maKhachThue: String(duLieu.maKhachThue || duLieu.maND).trim(),
         maND: String(duLieu.maND).trim(),
@@ -72,6 +75,43 @@ class KhachThue {
       return { ok: true, data: daTao, error: null };
     } catch (err) {
       return { ok: false, data: null, error: err.message || 'Không thể thêm khách thuê.' };
+    }
+  }
+
+  static async dangKy(duLieu = {}) {
+    try {
+      const maND = String(duLieu.maND || '').trim();
+      const hoTen = String(duLieu.hoTen || '').trim();
+      const matKhau = String(duLieu.matKhau || '');
+      if (!maND || !hoTen || !matKhau) {
+        return { ok: false, data: null, error: 'Vui lòng nhập đầy đủ mã đăng nhập, họ tên và mật khẩu.' };
+      }
+      if (matKhau.length < 4) {
+        return { ok: false, data: null, error: 'Mật khẩu phải có từ 4 ký tự trở lên.' };
+      }
+      const kq = await KhachThue.themKhachThue({
+        maND,
+        maKhachThue: maND,
+        hoTen,
+        matKhau,
+        soDienThoai: duLieu.soDienThoai || '',
+        soCCCD: duLieu.soCCCD || '',
+        diaChi: duLieu.diaChi || '',
+        soNguoiOCung: 0
+      });
+      if (!kq.ok) return kq;
+      return {
+        ok: true,
+        data: {
+          maND: kq.data.maND,
+          hoTen: kq.data.hoTen,
+          vaiTro: 'Khách thuê',
+          maPhong: kq.data.maPhong || null
+        },
+        error: null
+      };
+    } catch (err) {
+      return { ok: false, data: null, error: err.message || 'Đăng ký tài khoản thất bại.' };
     }
   }
 

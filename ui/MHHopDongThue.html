@@ -8,15 +8,31 @@
   <style>
     .khung-form-hd {
       background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid #cbd5e1;
       border-radius: 3px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      transition: border-color 0.15s ease;
+    }
+    .khung-form-hd.che-do-sua {
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .khung-form-hd.che-do-them {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .thanh-che-do {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f3a8d;
+      margin-bottom: 10px;
+      text-transform: uppercase;
     }
     .luoi-form-hd {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
       margin-bottom: 12px;
     }
     .luoi-form-hd label {
@@ -29,6 +45,10 @@
     .luoi-form-hd input,
     .luoi-form-hd select {
       width: 100%;
+    }
+    .nut-nho {
+      padding: 4px 8px;
+      font-size: 12px;
     }
   </style>
 </head>
@@ -66,7 +86,7 @@
             <option value="Sắp hết hạn">Sắp hết hạn</option>
             <option value="Đã thanh lý">Đã thanh lý</option>
           </select>
-          <button id="btnDatLai" type="button" style="padding: 7px 14px; border: 1px solid #94a3b8; background: #e2e8f0; border-radius: 3px; cursor: pointer; font-weight: 600;">Đặt lại</button>
+          <button id="btnDatLai" type="button" style="padding: 6px 12px; border: 1px solid #94a3b8; background: #e2e8f0; border-radius: 3px; cursor: pointer; font-weight: 600;">Đặt lại</button>
         </div>
         <div class="nhom-nut">
           <button id="btnThemMoi" class="btn-primary" type="button">+ Thêm mới</button>
@@ -76,7 +96,8 @@
         </div>
       </section>
 
-      <section class="khung-form-hd">
+      <section id="khungFormHD" class="khung-form-hd che-do-them">
+        <div id="lblCheDoForm" class="thanh-che-do">Chế độ: Lập hợp đồng mới</div>
         <div class="luoi-form-hd">
           <div>
             <label for="cbbKhachThue">Khách thuê</label>
@@ -105,8 +126,8 @@
         </div>
         <div class="nhom-nut">
           <button id="btnLapHD" class="btn-primary" type="button">Lập hợp đồng</button>
-          <button id="btnLuu" class="btn-success" type="button">Lưu thay đổi</button>
-          <button id="btnHuy" type="button" style="padding: 7px 14px; border: 1px solid #94a3b8; background: #e2e8f0; border-radius: 3px; cursor: pointer; font-weight: 600;">Hủy</button>
+          <button id="btnLuu" class="btn-success" type="button" disabled>Lưu thay đổi</button>
+          <button id="btnHuy" type="button" style="padding: 6px 12px; border: 1px solid #94a3b8; background: #e2e8f0; border-radius: 3px; cursor: pointer; font-weight: 600;">Hủy</button>
           <button id="btnTaiPDF" class="btn-primary" type="button">Tải lên PDF</button>
           <button id="btnXemPDF" class="btn-success" type="button">Xem PDF</button>
           <input id="inpFilePDF" type="file" accept=".pdf" style="display: none;" />
@@ -128,11 +149,12 @@
               <th>Tiền cọc</th>
               <th>Bản ký PDF</th>
               <th>Trạng thái</th>
+              <th>Thao tác</th>
             </tr>
           </thead>
           <tbody id="dsHopDong">
             <tr>
-              <td colspan="8">Đang tải danh sách hợp đồng...</td>
+              <td colspan="9">Đang tải danh sách hợp đồng...</td>
             </tr>
           </tbody>
         </table>
@@ -142,6 +164,7 @@
 
   <script>
     let dsHopDong = [];
+    let dsPhongCache = [];
     let hdDangSua = null;
     let banKyPDF = '';
 
@@ -177,44 +200,93 @@
         cbbKT.innerHTML = dsKT.map((k) => `<option value="${k.maKhachThue}">${k.maKhachThue} - ${k.hoTen}</option>`).join('');
 
         const cbbP = document.getElementById('cbbPhong');
-        const dsP = jP.ok && Array.isArray(jP.data) ? jP.data : [];
-        cbbP.innerHTML = dsP.map((p) => `<option value="${p.maPhong}">${p.tenPhong} (${p.trangThai})</option>`).join('');
+        dsPhongCache = jP.ok && Array.isArray(jP.data) ? jP.data : [];
+        cbbP.innerHTML = dsPhongCache.map((p) => `<option value="${p.maPhong}">${p.tenPhong} (${p.trangThai})</option>`).join('');
       } catch (e) {
         // bỏ qua nếu chưa kết nối
       }
     }
 
-    function doDuLieuForm(hd) {
+    function dongBoGiaTheoPhong() {
+      if (hdDangSua) return;
+      const maP = document.getElementById('cbbPhong').value;
+      const p = dsPhongCache.find((x) => x.maPhong === maP);
+      if (p) {
+        document.getElementById('txtGiaThue').value = p.giaThue;
+        document.getElementById('txtTienCoc').value = p.giaThue;
+      }
+    }
+
+    function doDuLieuForm(hd, thongBaoCheDo = false) {
+      const khung = document.getElementById('khungFormHD');
+      const lbl = document.getElementById('lblCheDoForm');
+      const btnLap = document.getElementById('btnLapHD');
+      const btnLuu = document.getElementById('btnLuu');
+      const cbbKT = document.getElementById('cbbKhachThue');
+      const cbbP = document.getElementById('cbbPhong');
+
       if (!hd) {
         hdDangSua = null;
         banKyPDF = '';
+        khung.className = 'khung-form-hd che-do-them';
+        lbl.textContent = 'Chế độ: Lập hợp đồng mới';
+        btnLap.disabled = false;
+        btnLuu.disabled = true;
+        cbbKT.disabled = false;
+        cbbP.disabled = false;
+
+        const phongTrong = dsPhongCache.find((p) => p.trangThai === 'Trống');
+        if (phongTrong) {
+          cbbP.value = phongTrong.maPhong;
+          document.getElementById('txtGiaThue').value = phongTrong.giaThue;
+          document.getElementById('txtTienCoc').value = phongTrong.giaThue;
+        } else {
+          document.getElementById('txtGiaThue').value = 2500000;
+          document.getElementById('txtTienCoc').value = 2500000;
+        }
+
         document.getElementById('txtTuNgay').value = '2026-07-01';
         document.getElementById('txtDenNgay').value = '2027-06-30';
-        document.getElementById('txtGiaThue').value = 2500000;
-        document.getElementById('txtTienCoc').value = 2500000;
         document.getElementById('lblTenFilePDF').textContent = 'Chưa chọn file PDF';
+        if (thongBaoCheDo) {
+          thongBao('Đang ở chế độ THÊM MỚI — chọn khách thuê, phòng trống rồi bấm [Lập hợp đồng].', 'info');
+          cbbKT.focus();
+        }
         return;
       }
+
       hdDangSua = hd;
       banKyPDF = hd.banKyPDF || '';
-      document.getElementById('cbbKhachThue').value = hd.maKhachThue || '';
-      document.getElementById('cbbPhong').value = hd.maPhong || '';
+      khung.className = 'khung-form-hd che-do-sua';
+      lbl.textContent = `Chế độ: Đang sửa hợp đồng ${hd.maHD} (${hd.tenPhong || hd.maPhong})`;
+      btnLap.disabled = true;
+      btnLuu.disabled = false;
+      cbbKT.disabled = true;
+      cbbP.disabled = true;
+
+      cbbKT.value = hd.maKhachThue || '';
+      cbbP.value = hd.maPhong || '';
       document.getElementById('txtTuNgay').value = hd.ngayBatDau || '';
       document.getElementById('txtDenNgay').value = hd.ngayKetThuc || '';
       document.getElementById('txtGiaThue').value = hd.giaThue || 0;
       document.getElementById('txtTienCoc').value = hd.tienCoc || 0;
       document.getElementById('lblTenFilePDF').textContent = banKyPDF || 'Chưa có file PDF';
+      if (thongBaoCheDo) {
+        thongBao(`Đang SỬA hợp đồng ${hd.maHD} — chỉnh ngày/giá/cọc rồi bấm [Lưu thay đổi].`, 'info');
+        document.getElementById('txtDenNgay').focus();
+      }
     }
 
     function veBangHD() {
       const tbody = document.getElementById('dsHopDong');
       if (!dsHopDong.length) {
-        tbody.innerHTML = '<tr><td colspan="8">Không có hợp đồng nào.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9">Không có hợp đồng nào.</td></tr>';
         return;
       }
       tbody.innerHTML = dsHopDong.map((hd) => {
         const st = lopTrangThaiHD(hd.trangThai);
         const chon = hdDangSua && hdDangSua.maHD === hd.maHD ? 'dang-chon' : '';
+        const daTL = hd.trangThai === 'Đã thanh lý';
         return `
           <tr class="${chon}" data-ma="${hd.maHD}" style="cursor: pointer;">
             <td><strong>${hd.maHD}</strong></td>
@@ -225,6 +297,13 @@
             <td>${dinhDangTien(hd.tienCoc)}</td>
             <td>${hd.banKyPDF || '—'}</td>
             <td class="${st.o}"><span class="${st.badge}">${hd.trangThai}</span></td>
+            <td>
+              <div class="nhom-nut">
+                <button type="button" class="btn-success nut-nho nut-sua-hd" data-ma="${hd.maHD}">Sửa</button>
+                ${daTL ? '' : `<button type="button" class="btn-primary nut-nho nut-tl-hd" data-ma="${hd.maHD}">Thanh lý</button>`}
+                <button type="button" class="btn-danger nut-nho nut-xoa-hd" data-ma="${hd.maHD}">Xóa</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
@@ -233,8 +312,36 @@
         tr.addEventListener('click', () => {
           const ma = tr.getAttribute('data-ma');
           const found = dsHopDong.find((x) => x.maHD === ma) || null;
-          doDuLieuForm(found);
+          doDuLieuForm(found, false);
           veBangHD();
+        });
+      });
+
+      tbody.querySelectorAll('.nut-sua-hd').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ma = btn.getAttribute('data-ma');
+          const found = dsHopDong.find((x) => x.maHD === ma) || null;
+          doDuLieuForm(found, true);
+          veBangHD();
+        });
+      });
+
+      tbody.querySelectorAll('.nut-tl-hd').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ma = btn.getAttribute('data-ma');
+          hdDangSua = dsHopDong.find((x) => x.maHD === ma) || null;
+          btnThanhLy_Click();
+        });
+      });
+
+      tbody.querySelectorAll('.nut-xoa-hd').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ma = btn.getAttribute('data-ma');
+          hdDangSua = dsHopDong.find((x) => x.maHD === ma) || null;
+          btnXoa_Click();
         });
       });
     }
@@ -255,6 +362,12 @@
           return;
         }
         dsHopDong = Array.isArray(json.data) ? json.data : [];
+        if (hdDangSua) {
+          const updated = dsHopDong.find((x) => x.maHD === hdDangSua.maHD) || null;
+          doDuLieuForm(updated, false);
+        } else {
+          doDuLieuForm(null, false);
+        }
         veBangHD();
       } catch (err) {
         thongBao('Không kết nối được tới máy chủ.', 'err');
@@ -285,7 +398,7 @@
           return;
         }
         thongBao(`Đã lập hợp đồng ${maHD} thành công!`, 'ok');
-        doDuLieuForm(null);
+        hdDangSua = null;
         await hienThi();
       } catch (err) {
         thongBao('Lỗi kết nối khi lập hợp đồng.', 'err');
@@ -316,7 +429,7 @@
           thongBao(json.error || 'Cập nhật hợp đồng thất bại.', 'err');
           return;
         }
-        thongBao(`Đã cập nhật hợp đồng ${hdDangSua.maHD}.`, 'ok');
+        thongBao(`Đã cập nhật hợp đồng ${hdDangSua.maHD} thành công!`, 'ok');
         await hienThi();
       } catch (err) {
         thongBao('Lỗi kết nối khi lưu hợp đồng.', 'err');
@@ -358,7 +471,7 @@
           return;
         }
         thongBao(`Đã xóa hợp đồng ${hdDangSua.maHD}.`, 'ok');
-        doDuLieuForm(null);
+        hdDangSua = null;
         await hienThi();
       } catch (err) {
         thongBao('Lỗi kết nối khi xóa hợp đồng.', 'err');
@@ -385,6 +498,7 @@
       }
     });
 
+    document.getElementById('cbbPhong').addEventListener('change', dongBoGiaTheoPhong);
     document.getElementById('txtTimKiem').addEventListener('input', hienThi);
     document.getElementById('cbbTrangThai').addEventListener('change', hienThi);
     document.getElementById('btnDatLai').addEventListener('click', () => {
@@ -392,21 +506,29 @@
       document.getElementById('cbbTrangThai').value = '';
       hienThi();
     });
-    document.getElementById('btnThemMoi').addEventListener('click', () => doDuLieuForm(null));
-    document.getElementById('btnSua').addEventListener('click', () => {
-      if (!hdDangSua) thongBao('Bấm chọn một hợp đồng trong bảng để sửa.', 'info');
+    document.getElementById('btnThemMoi').addEventListener('click', () => {
+      doDuLieuForm(null, true);
+      veBangHD();
     });
-    document.getElementById('btnHuy').addEventListener('click', () => doDuLieuForm(null));
+    document.getElementById('btnSua').addEventListener('click', () => {
+      if (!hdDangSua) {
+        thongBao('Vui lòng bấm chọn một hợp đồng trong bảng (hoặc bấm nút [Sửa] trên dòng).', 'info');
+        return;
+      }
+      doDuLieuForm(hdDangSua, true);
+    });
+    document.getElementById('btnHuy').addEventListener('click', () => {
+      doDuLieuForm(null, false);
+      thongBao('');
+      veBangHD();
+    });
     document.getElementById('btnLapHD').addEventListener('click', btnLapHD_Click);
     document.getElementById('btnLuu').addEventListener('click', btnLuu_Click);
     document.getElementById('btnThanhLy').addEventListener('click', btnThanhLy_Click);
     document.getElementById('btnXoa').addEventListener('click', btnXoa_Click);
     document.getElementById('btnTaiPDF').addEventListener('click', btnTaiPDF_Click);
     document.getElementById('btnXemPDF').addEventListener('click', btnXemPDF_Click);
-    window.addEventListener('DOMContentLoaded', () => {
-      doDuLieuForm(null);
-      hienThi();
-    });
+    window.addEventListener('DOMContentLoaded', hienThi);
   </script>
 </body>
 </html>

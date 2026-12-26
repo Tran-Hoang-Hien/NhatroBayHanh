@@ -178,6 +178,7 @@
           </select>
         </div>
       </div>
+      <div id="lblLoiModalPhong" class="hop-thong-bao"></div>
       <div class="chan-modal">
         <button id="btnDongModalPhong" class="btn-danger" type="button">Hủy</button>
         <button id="btnLuuPhong" class="btn-primary" type="button">Lưu thông tin</button>
@@ -324,6 +325,9 @@
     }
 
     function moModal(laSua) {
+      const errModal = document.getElementById('lblLoiModalPhong');
+      errModal.textContent = '';
+      errModal.className = 'hop-thong-bao';
       document.getElementById('tieuDeModalPhong').textContent = laSua ? `Sửa phòng ${phongDangSua.maPhong}` : 'Thêm phòng trọ mới';
       const inpMa = document.getElementById('inpMaPhong');
       inpMa.disabled = laSua;
@@ -334,10 +338,11 @@
         document.getElementById('inpGiaThue').value = phongDangSua.giaThue;
         document.getElementById('inpTrangThai').value = phongDangSua.trangThai;
       } else {
-        inpMa.value = '';
-        document.getElementById('inpTenPhong').value = '';
-        document.getElementById('inpTang').value = 'Tầng 1';
-        document.getElementById('inpGiaThue').value = 2500000;
+        const soTiep = 309 + dsPhongTro.filter((p) => p.maPhong.startsWith('P309') || p.maPhong.startsWith('P31')).length;
+        inpMa.value = `P${soTiep}`;
+        document.getElementById('inpTenPhong').value = `Phòng ${soTiep}`;
+        document.getElementById('inpTang').value = 'Tầng 3';
+        document.getElementById('inpGiaThue').value = 2800000;
         document.getElementById('inpTrangThai').value = 'Trống';
       }
       document.getElementById('modalPhong').classList.add('hien');
@@ -378,7 +383,9 @@
         });
         const json = await res.json();
         if (!json.ok) {
-          thongBao(json.error || 'Lưu phòng thất bại.', 'err');
+          const errModal = document.getElementById('lblLoiModalPhong');
+          errModal.textContent = json.error || 'Lưu phòng thất bại.';
+          errModal.className = 'hop-thong-bao hien err';
           return;
         }
         document.getElementById('modalPhong').classList.remove('hien');

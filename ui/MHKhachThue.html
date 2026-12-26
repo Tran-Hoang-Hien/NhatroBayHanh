@@ -110,6 +110,7 @@
           <input id="inpSoNguoiKT" type="number" min="0" value="0" />
         </div>
       </div>
+      <div id="lblLoiModalKT" class="hop-thong-bao"></div>
       <div class="chan-modal">
         <button id="btnDongModalKT" class="btn-danger" type="button">Hủy</button>
         <button id="btnLuuKT" class="btn-primary" type="button">Lưu</button>
@@ -163,6 +164,9 @@
     }
 
     function moModal(laSua) {
+      const errModal = document.getElementById('lblLoiModalKT');
+      errModal.textContent = '';
+      errModal.className = 'hop-thong-bao';
       document.getElementById('tieuDeModalKT').textContent = laSua ? `Sửa khách thuê ${khachDangSua.maND}` : 'Thêm khách thuê mới';
       const inpMa = document.getElementById('inpMaKT');
       inpMa.disabled = laSua;
@@ -174,7 +178,8 @@
         document.getElementById('inpDiaChiKT').value = khachDangSua.diaChi || '';
         document.getElementById('inpSoNguoiKT').value = khachDangSua.soNguoiOCung || 0;
       } else {
-        inpMa.value = '';
+        const nextNum = String(dsKhach.length + 1).padStart(3, '0');
+        inpMa.value = `KH${nextNum}`;
         document.getElementById('inpHoTenKT').value = '';
         document.getElementById('inpSDTKT').value = '';
         document.getElementById('inpCCCDKT').value = '';
@@ -204,7 +209,9 @@
       });
       const json = await res.json();
       if (!json.ok) {
-        thongBao(json.error || 'Lưu thông tin khách thuê thất bại.', 'err');
+        const errModal = document.getElementById('lblLoiModalKT');
+        errModal.textContent = json.error || 'Lưu thông tin khách thuê thất bại.';
+        errModal.className = 'hop-thong-bao hien err';
         return;
       }
       document.getElementById('modalKhach').classList.remove('hien');

@@ -21,8 +21,8 @@
       border: 1px solid #d1d5db;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
       width: 100%;
-      max-width: 440px;
-      padding: 32px 34px;
+      max-width: 460px;
+      padding: 28px 32px;
     }
     .the-dang-nhap h1 {
       text-align: center;
@@ -35,23 +35,49 @@
       text-align: center;
       font-size: 13px;
       color: #64748b;
-      margin-bottom: 24px;
+      margin-bottom: 18px;
+    }
+    .tab-auth {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .tab-auth button {
+      padding: 10px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .tab-auth button.active {
+      color: #0f3a8d;
+      border-bottom-color: #0f3a8d;
     }
     .nhom-truong {
-      margin-bottom: 16px;
+      margin-bottom: 13px;
     }
     .nhom-truong label {
       display: block;
       font-size: 13px;
       font-weight: 600;
       color: #1e293b;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .nhom-truong input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid #94a3b8;
       border-radius: 2px;
+    }
+    .luoi-2-truong {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .chon-vai-tro {
       display: grid;
@@ -73,7 +99,8 @@
       border-color: #0f3a8d;
       color: #ffffff;
     }
-    #btnDangNhap {
+    #btnDangNhap,
+    #btnDangKy {
       width: 100%;
       padding: 11px;
       font-size: 14.5px;
@@ -88,32 +115,84 @@
 
   <main class="khung-dang-nhap">
     <section class="the-dang-nhap">
-      <h1>ĐĂNG NHẬP HỆ THỐNG</h1>
+      <h1 id="lblTieuDeAuth">ĐĂNG NHẬP HỆ THỐNG</h1>
       <p class="phu-de">Quản lý Nhà trọ Bảy Hạnh</p>
 
-      <div class="nhom-truong">
-        <label for="vaiTro">Vai trò</label>
-        <div class="chon-vai-tro">
-          <button type="button" class="nut-vai-tro dang-chon" data-vaitro="Chủ trọ">Chủ trọ</button>
-          <button type="button" class="nut-vai-tro" data-vaitro="Khách thuê">Khách thuê</button>
+      <div class="tab-auth">
+        <button id="tabDangNhap" type="button" class="active">Đăng nhập</button>
+        <button id="tabDangKy" type="button">Đăng ký khách thuê</button>
+      </div>
+
+      <!-- FORM ĐĂNG NHẬP -->
+      <div id="formDangNhap">
+        <div class="nhom-truong">
+          <label for="vaiTro">Vai trò</label>
+          <div class="chon-vai-tro">
+            <button type="button" class="nut-vai-tro dang-chon" data-vaitro="Chủ trọ">Chủ trọ</button>
+            <button type="button" class="nut-vai-tro" data-vaitro="Khách thuê">Khách thuê</button>
+          </div>
+          <select id="vaiTro" style="display: none;">
+            <option value="Chủ trọ" selected>Chủ trọ</option>
+            <option value="Khách thuê">Khách thuê</option>
+          </select>
         </div>
-        <select id="vaiTro" style="display: none;">
-          <option value="Chủ trọ" selected>Chủ trọ</option>
-          <option value="Khách thuê">Khách thuê</option>
-        </select>
+
+        <div class="nhom-truong">
+          <label for="maND">Mã người dùng</label>
+          <input id="maND" type="text" value="CT001" placeholder="Nhập mã (CT001 / KH001)" />
+        </div>
+
+        <div class="nhom-truong">
+          <label for="matKhau">Mật khẩu</label>
+          <input id="matKhau" type="password" value="123456" placeholder="Nhập mật khẩu" />
+        </div>
+
+        <button id="btnDangNhap" class="btn-primary" type="button">Đăng nhập</button>
       </div>
 
-      <div class="nhom-truong">
-        <label for="maND">Mã người dùng</label>
-        <input id="maND" type="text" value="CT001" placeholder="Nhập mã (CT001 / KH001)" />
+      <!-- FORM ĐĂNG KÝ TÀI KHOẢN KHÁCH THUÊ -->
+      <div id="formDangKy" style="display: none;">
+        <div class="luoi-2-truong">
+          <div class="nhom-truong">
+            <label for="dkMaND">Mã đăng nhập *</label>
+            <input id="dkMaND" type="text" placeholder="VD: KH006" />
+          </div>
+          <div class="nhom-truong">
+            <label for="dkSDT">Số điện thoại</label>
+            <input id="dkSDT" type="text" placeholder="09xxxxxxxx" />
+          </div>
+        </div>
+
+        <div class="nhom-truong">
+          <label for="dkHoTen">Họ và tên *</label>
+          <input id="dkHoTen" type="text" placeholder="Nguyễn Văn A" />
+        </div>
+
+        <div class="luoi-2-truong">
+          <div class="nhom-truong">
+            <label for="dkCCCD">Số CCCD</label>
+            <input id="dkCCCD" type="text" placeholder="12 chữ số" />
+          </div>
+          <div class="nhom-truong">
+            <label for="dkDiaChi">Địa chỉ</label>
+            <input id="dkDiaChi" type="text" placeholder="TP.HCM" />
+          </div>
+        </div>
+
+        <div class="luoi-2-truong">
+          <div class="nhom-truong">
+            <label for="dkMatKhau">Mật khẩu *</label>
+            <input id="dkMatKhau" type="password" placeholder="Tối thiểu 4 ký tự" />
+          </div>
+          <div class="nhom-truong">
+            <label for="dkXacNhanMK">Nhập lại mật khẩu *</label>
+            <input id="dkXacNhanMK" type="password" placeholder="Nhập lại mật khẩu" />
+          </div>
+        </div>
+
+        <button id="btnDangKy" class="btn-success" type="button">Đăng ký tài khoản</button>
       </div>
 
-      <div class="nhom-truong">
-        <label for="matKhau">Mật khẩu</label>
-        <input id="matKhau" type="password" value="123456" placeholder="Nhập mật khẩu" />
-      </div>
-
-      <button id="btnDangNhap" class="btn-primary" type="button">Đăng nhập</button>
       <div id="lblThongBao" class="hop-thong-bao"></div>
     </section>
   </main>
@@ -130,21 +209,33 @@
       el.className = `hop-thong-bao hien ${loai}`;
     }
 
-    function hienThi() {
-      const cacNut = document.querySelectorAll('.nut-vai-tro');
-      const selectVaiTro = document.getElementById('vaiTro');
-      const inputMaND = document.getElementById('maND');
+    function chuyenTab(laDangKy) {
+      document.getElementById('tabDangNhap').classList.toggle('active', !laDangKy);
+      document.getElementById('tabDangKy').classList.toggle('active', laDangKy);
+      document.getElementById('formDangNhap').style.display = laDangKy ? 'none' : 'block';
+      document.getElementById('formDangKy').style.display = laDangKy ? 'block' : 'none';
+      document.getElementById('lblTieuDeAuth').textContent = laDangKy ? 'ĐĂNG KÝ TÀI KHOẢN' : 'ĐĂNG NHẬP HỆ THỐNG';
+      thongBao('');
+    }
 
-      cacNut.forEach((btn) => {
+    function chonVaiTroUI(vt, maMacDinh) {
+      const cacNut = document.querySelectorAll('.nut-vai-tro');
+      cacNut.forEach((b) => b.classList.toggle('dang-chon', b.getAttribute('data-vaitro') === vt));
+      document.getElementById('vaiTro').value = vt;
+      if (maMacDinh) document.getElementById('maND').value = maMacDinh;
+    }
+
+    function hienThi() {
+      document.querySelectorAll('.nut-vai-tro').forEach((btn) => {
         btn.addEventListener('click', () => {
-          cacNut.forEach((b) => b.classList.remove('dang-chon'));
-          btn.classList.add('dang-chon');
           const vt = btn.getAttribute('data-vaitro');
-          selectVaiTro.value = vt;
-          inputMaND.value = vt === 'Chủ trọ' ? 'CT001' : 'KH001';
+          chonVaiTroUI(vt, vt === 'Chủ trọ' ? 'CT001' : 'KH001');
           thongBao('');
         });
       });
+
+      document.getElementById('tabDangNhap').addEventListener('click', () => chuyenTab(false));
+      document.getElementById('tabDangKy').addEventListener('click', () => chuyenTab(true));
     }
 
     async function btnDangNhap_Click() {
@@ -184,7 +275,51 @@
       }
     }
 
+    async function btnDangKy_Click() {
+      const maND = document.getElementById('dkMaND').value.trim();
+      const hoTen = document.getElementById('dkHoTen').value.trim();
+      const soDienThoai = document.getElementById('dkSDT').value.trim();
+      const soCCCD = document.getElementById('dkCCCD').value.trim();
+      const diaChi = document.getElementById('dkDiaChi').value.trim();
+      const matKhau = document.getElementById('dkMatKhau').value;
+      const xacNhan = document.getElementById('dkXacNhanMK').value;
+
+      if (!maND || !hoTen || !matKhau) {
+        thongBao('Vui lòng nhập đầy đủ Mã đăng nhập, Họ tên và Mật khẩu.', 'err');
+        return;
+      }
+      if (matKhau.length < 4) {
+        thongBao('Mật khẩu phải có ít nhất 4 ký tự.', 'err');
+        return;
+      }
+      if (matKhau !== xacNhan) {
+        thongBao('Mật khẩu nhập lại không khớp.', 'err');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/dang-ky', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ maND, hoTen, soDienThoai, soCCCD, diaChi, matKhau })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          thongBao(json.error || 'Đăng ký tài khoản thất bại.', 'err');
+          return;
+        }
+
+        chuyenTab(false);
+        chonVaiTroUI('Khách thuê', maND);
+        document.getElementById('matKhau').value = matKhau;
+        thongBao(`Đăng ký tài khoản "${maND}" thành công! Bấm [Đăng nhập] để vào hệ thống.`, 'ok');
+      } catch (err) {
+        thongBao('Không kết nối được tới máy chủ khi đăng ký.', 'err');
+      }
+    }
+
     document.getElementById('btnDangNhap').addEventListener('click', btnDangNhap_Click);
+    document.getElementById('btnDangKy').addEventListener('click', btnDangKy_Click);
     document.getElementById('matKhau').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') btnDangNhap_Click();
     });
