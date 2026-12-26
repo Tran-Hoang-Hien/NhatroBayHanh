@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanh toán hóa đơn - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+    <div class="thong-tin-phai">
+      <span id="lblNguoiDung">Khách thuê: KH001</span>
+      <a class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
+  <div class="khung-chinh">
+    <aside class="sidebar">
+      <div class="tieu-de-menu">MENU KHÁCH THUÊ</div>
+      <a class="menu-btn" href="MHPhongVaHopDong.html">Thông tin cá nhân</a>
+      <a class="menu-btn" href="MHPhongVaHopDong.html">Phòng &amp; Hợp đồng</a>
+      <a class="menu-btn" href="MHPhongVaHopDong.html">Báo cáo sự cố</a>
+      <a class="menu-btn active" href="MHThanhToanHoaDon.html">Thanh toán hóa đơn</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>THANH TOÁN HÓA ĐƠN</h1>
+      </div>
+
+      <section class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Kỳ</th>
+              <th>Điện</th>
+              <th>Nước</th>
+              <th>Dịch vụ</th>
+              <th>Khoản khác</th>
+              <th>Tổng hóa đơn</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="dsHoaDon">
+            <tr>
+              <td colspan="8">Đang tải danh sách hóa đơn...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="khung-thanh-toan">
+        <div>
+          <strong>Hóa đơn đang chọn:</strong>
+          <span id="lblHoaDonChon">Bấm chọn dòng hoặc bấm trực tiếp nút trên bảng.</span>
+        </div>
+        <div class="nhom-nut">
+          <button id="btnTienMat" class="btn-success" type="button">Tiền mặt</button>
+          <button id="btnChuyenKhoan" class="btn-primary" type="button">Chuyển khoản</button>
+        </div>
+      </section>
+
+      <div id="lblThongBao" class="hop-thong-bao"></div>
+
+      <p class="ghi-chu-chan">
+        * Bấm [Tiền mặt] chuyển mặc định sang Đã thanh toán; bấm [Chuyển khoản] mở thông tin/QR chuyển khoản.
+      </p>
+    </main>
+  </div>
+
+  <!-- Hộp thoại thông tin chuyển khoản -->
+  <div id="modalChuyenKhoan" class="modal-nen">
+    <div class="modal-hop">
+      <h3>Thông tin chuyển khoản</h3>
+      <div id="noiDungChuyenKhoan" class="thong-tin-ck"></div>
+      <div class="chan-modal">
+        <button id="btnDongModal" class="btn-danger" type="button">Đóng</button>
+        <button id="btnXacNhanCK" class="btn-primary" type="button">Xác nhận đã chuyển khoản</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let dsHoaDon = [];
+    let hoaDonDangChon = null;
+
+    function dinhDangTien(so) {
+      return Number(so || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function dinhDangKy(kyHoaDon) {
+      if (!kyHoaDon) return '';
+      if (/^\d{4}-\d{2}$/.test(kyHoaDon)) {
+        const [nam, thang] = kyHoaDon.split('-');
+        return `Tháng ${thang}/${nam}`;
+      }
+      return kyHoaDon;
+    }
+
+    function layThongTinDangNhap() {
+      const params = new URLSearchParams(window.location.search);
+      const maUrl = params.get('maND');
+      let nguoiDung = null;
+      try {
+        nguoiDung = JSON.parse(localStorage.getItem('nguoiDung') || sessionStorage.getItem('nguoiDung') || 'null');
+      } catch (e) {
+        nguoiDung = null;
+      }
+      const maND = maUrl || (nguoiDung && nguoiDung.maND) || localStorage.getItem('maND') || 'KH001';
+      const hoTen = (nguoiDung && nguoiDung.hoTen) || maND;
+      const maPhong = (nguoiDung && nguoiDung.maPhong) || '';
+      return { maND, hoTen, maPhong };
+    }
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      if (!msg) {
+        el.textContent = '';
+        el.className = 'hop-thong-bao';
+        return;
+      }
+      el.textContent = msg;
+      el.className = `hop-thong-bao hien ${loai}`;
+    }
+
+    function lopTrangThai(trangThai) {
+      if (trangThai === 'Đã thanh toán') return { dong: '', o: 'o-trang-thai-ok', badge: 'badge-ok' };
+      if (trangThai === 'Còn nợ') return { dong: 'dong-con-no', o: 'o-trang-thai-err', badge: 'badge-err' };
+      return { dong: 'dong-chua-tt', o: 'o-trang-thai-warn', badge: 'badge-warn' };
+    }
+
+    function capNhatTrangThaiChon() {
+      const lblChon = document.getElementById('lblHoaDonChon');
+      const btnTienMat = document.getElementById('btnTienMat');
+      const btnChuyenKhoan = document.getElementById('btnChuyenKhoan');
+
+      if (!hoaDonDangChon) {
+        lblChon.textContent = 'Chưa chọn hóa đơn nào.';
+        btnTienMat.disabled = true;
+        btnChuyenKhoan.disabled = true;
+        return;
+      }
+
+      const daThanhToan = hoaDonDangChon.trangThai === 'Đã thanh toán';
+      lblChon.textContent = `${hoaDonDangChon.maHoaDon} (${dinhDangKy(hoaDonDangChon.kyHoaDon)}) — ${dinhDangTien(hoaDonDangChon.tongHoaDon)} — ${hoaDonDangChon.trangThai}`;
+      btnTienMat.disabled = daThanhToan;
+      btnChuyenKhoan.disabled = daThanhToan;
+    }
+
+    function veBangHoaDon() {
+      const tbody = document.getElementById('dsHoaDon');
+      if (!Array.isArray(dsHoaDon) || dsHoaDon.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8">Hiện chưa có hóa đơn nào.</td></tr>';
+        hoaDonDangChon = null;
+        capNhatTrangThaiChon();
+        return;
+      }
+
+      tbody.innerHTML = dsHoaDon.map((hd) => {
+        const st = lopTrangThai(hd.trangThai);
+        const daTT = hd.trangThai === 'Đã thanh toán';
+        const chonCls = hoaDonDangChon && hoaDonDangChon.maHoaDon === hd.maHoaDon ? 'dang-chon' : '';
+
+        return `
+          <tr class="${st.dong} ${chonCls}" data-ma="${hd.maHoaDon}">
+            <td><strong>${dinhDangKy(hd.kyHoaDon)}</strong></td>
+            <td>
+              <span class="chi-so-chinh">${hd.dienMoi}</span>
+              <span class="chi-so-cu">Cũ: ${hd.dienCu}</span>
+            </td>
+            <td>
+              <span class="chi-so-chinh">${hd.nuocMoi}</span>
+              <span class="chi-so-cu">Cũ: ${hd.nuocCu}</span>
+            </td>
+            <td>${dinhDangTien(hd.phiDichVu)}</td>
+            <td>${dinhDangTien(hd.khoanKhac)}</td>
+            <td><strong>${dinhDangTien(hd.tongHoaDon)}</strong></td>
+            <td class="${st.o}">
+              <span class="${st.badge}">${hd.trangThai || 'Chưa thanh toán'}</span>
+            </td>
+            <td>
+              ${daTT ? '—' : `
+                <div class="nhom-nut">
+                  <button type="button" class="btn-success nut-tm-dong" data-ma="${hd.maHoaDon}">Tiền mặt</button>
+                  <button type="button" class="btn-primary nut-ck-dong" data-ma="${hd.maHoaDon}">Chuyển khoản</button>
+                </div>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('tr[data-ma]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const ma = row.getAttribute('data-ma');
+          hoaDonDangChon = dsHoaDon.find((item) => item.maHoaDon === ma) || null;
+          veBangHoaDon();
+        });
+      });
+
+      tbody.querySelectorAll('.nut-tm-dong').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ma = btn.getAttribute('data-ma');
+          hoaDonDangChon = dsHoaDon.find((item) => item.maHoaDon === ma) || null;
+          btnTienMat_Click();
+        });
+      });
+
+      tbody.querySelectorAll('.nut-ck-dong').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ma = btn.getAttribute('data-ma');
+          hoaDonDangChon = dsHoaDon.find((item) => item.maHoaDon === ma) || null;
+          moModalChuyenKhoan();
+        });
+      });
+
+      capNhatTrangThaiChon();
+    }
+
+    async function hienThi() {
+      const info = layThongTinDangNhap();
+      const lblND = document.getElementById('lblNguoiDung');
+      lblND.textContent = info.maPhong
+        ? `Khách thuê: ${info.hoTen} | ${info.maPhong}`
+        : `Khách thuê: ${info.hoTen}`;
+
+      try {
+        const res = await fetch(`/api/hoa-don?maND=${encodeURIComponent(info.maND)}`);
+        const json = await res.json();
+
+        if (!json.ok) {
+          thongBao(json.error || 'Không thể tải danh sách hóa đơn.', 'err');
+          dsHoaDon = [];
+          veBangHoaDon();
+          return;
+        }
+
+        dsHoaDon = Array.isArray(json.data) ? json.data : [];
+        if (dsHoaDon.length > 0 && dsHoaDon[0].tenPhong) {
+          const tenKH = dsHoaDon[0].hoTen || info.hoTen;
+          lblND.textContent = `Khách thuê: ${tenKH} | ${dsHoaDon[0].tenPhong}`;
+        }
+
+        if (hoaDonDangChon) {
+          hoaDonDangChon = dsHoaDon.find((x) => x.maHoaDon === hoaDonDangChon.maHoaDon) || null;
+        }
+        if (!hoaDonDangChon) {
+          hoaDonDangChon = dsHoaDon.find((x) => x.trangThai !== 'Đã thanh toán') || dsHoaDon[0] || null;
+        }
+        veBangHoaDon();
+      } catch (err) {
+        thongBao('Không kết nối được tới máy chủ. Vui lòng kiểm tra server.js.', 'err');
+        dsHoaDon = [];
+        veBangHoaDon();
+      }
+    }
+
+    async function guiThanhToan(hinhThucTT) {
+      if (!hoaDonDangChon) {
+        thongBao('Vui lòng chọn một hóa đơn cần thanh toán.', 'err');
+        return;
+      }
+      if (hoaDonDangChon.trangThai === 'Đã thanh toán') {
+        thongBao(`Hóa đơn ${hoaDonDangChon.maHoaDon} đã thanh toán trước đó.`, 'info');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/hoa-don/${encodeURIComponent(hoaDonDangChon.maHoaDon)}/thanh-toan`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hinhThucTT })
+        });
+        const json = await res.json();
+
+        if (!json.ok) {
+          thongBao(json.error || 'Thanh toán hóa đơn thất bại.', 'err');
+          return;
+        }
+
+        thongBao(`Đã thanh toán hóa đơn ${hoaDonDangChon.maHoaDon} (${hinhThucTT}) thành công!`, 'ok');
+        await hienThi();
+      } catch (err) {
+        thongBao('Lỗi kết nối khi thanh toán hóa đơn.', 'err');
+      }
+    }
+
+    function moModalChuyenKhoan() {
+      if (!hoaDonDangChon) {
+        thongBao('Vui lòng chọn một hóa đơn trước khi chuyển khoản.', 'err');
+        return;
+      }
+      if (hoaDonDangChon.trangThai === 'Đã thanh toán') {
+        thongBao(`Hóa đơn ${hoaDonDangChon.maHoaDon} đã thanh toán rồi.`, 'info');
+        return;
+      }
+      document.getElementById('noiDungChuyenKhoan').innerHTML = `
+        <div><strong>Ngân hàng:</strong> Vietcombank (VCB)</div>
+        <div><strong>Số tài khoản:</strong> 0123456789</div>
+        <div><strong>Chủ tài khoản:</strong> NHA TRO BAY HANH</div>
+        <div><strong>Số tiền:</strong> <strong>${dinhDangTien(hoaDonDangChon.tongHoaDon)}</strong></div>
+        <div><strong>Nội dung CK:</strong> TT ${hoaDonDangChon.maHoaDon} ${hoaDonDangChon.kyHoaDon}</div>
+      `;
+      document.getElementById('modalChuyenKhoan').classList.add('hien');
+    }
+
+    function dongModalChuyenKhoan() {
+      document.getElementById('modalChuyenKhoan').classList.remove('hien');
+    }
+
+    async function btnTienMat_Click() {
+      await guiThanhToan('Tiền mặt');
+    }
+
+    async function btnChuyenKhoan_Click() {
+      dongModalChuyenKhoan();
+      await guiThanhToan('Chuyển khoản');
+    }
+
+    document.getElementById('btnTienMat').addEventListener('click', btnTienMat_Click);
+    document.getElementById('btnChuyenKhoan').addEventListener('click', moModalChuyenKhoan);
+    document.getElementById('btnDongModal').addEventListener('click', dongModalChuyenKhoan);
+    document.getElementById('btnXacNhanCK').addEventListener('click', btnChuyenKhoan_Click);
+    window.addEventListener('DOMContentLoaded', hienThi);
+  </script>
+</body>
+</html>
