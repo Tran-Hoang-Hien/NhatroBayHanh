@@ -1,0 +1,13 @@
+{
+  "name": "nhatro-bayhanh",
+  "version": "1.0.0",
+  "description": "He thong quan ly Nha tro Bay Hanh - Mo hinh 3 tang",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "pg": "^8.13.0"
+  }
+}
