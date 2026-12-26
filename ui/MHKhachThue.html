@@ -89,6 +89,10 @@
           <label for="inpMaKT">Mã khách thuê</label>
           <input id="inpMaKT" type="text" placeholder="VD: KH006" />
         </div>
+        <div id="nhomMatKhauKT">
+          <label for="inpMatKhauKT">Mật khẩu tài khoản</label>
+          <input id="inpMatKhauKT" type="password" placeholder="Tối thiểu 4 ký tự" value="123456" />
+        </div>
         <div>
           <label for="inpHoTenKT">Họ tên</label>
           <input id="inpHoTenKT" type="text" placeholder="Nguyễn Văn B" />
@@ -169,7 +173,9 @@
       errModal.className = 'hop-thong-bao';
       document.getElementById('tieuDeModalKT').textContent = laSua ? `Sửa khách thuê ${khachDangSua.maND}` : 'Thêm khách thuê mới';
       const inpMa = document.getElementById('inpMaKT');
+      const nhomMK = document.getElementById('nhomMatKhauKT');
       inpMa.disabled = laSua;
+      nhomMK.style.display = laSua ? 'none' : 'block';
       if (laSua && khachDangSua) {
         inpMa.value = khachDangSua.maND;
         document.getElementById('inpHoTenKT').value = khachDangSua.hoTen || '';
@@ -180,6 +186,7 @@
       } else {
         const nextNum = String(dsKhach.length + 1).padStart(3, '0');
         inpMa.value = `KH${nextNum}`;
+        document.getElementById('inpMatKhauKT').value = '123456';
         document.getElementById('inpHoTenKT').value = '';
         document.getElementById('inpSDTKT').value = '';
         document.getElementById('inpCCCDKT').value = '';
@@ -191,9 +198,11 @@
 
     async function luuKhach() {
       const maND = document.getElementById('inpMaKT').value.trim();
+      const matKhau = document.getElementById('inpMatKhauKT').value;
       const body = {
         maND,
         maKhachThue: maND,
+        matKhau,
         hoTen: document.getElementById('inpHoTenKT').value.trim(),
         soDienThoai: document.getElementById('inpSDTKT').value.trim(),
         soCCCD: document.getElementById('inpCCCDKT').value.trim(),
@@ -215,7 +224,7 @@
         return;
       }
       document.getElementById('modalKhach').classList.remove('hien');
-      thongBao(laSua ? `Đã cập nhật khách thuê ${khachDangSua.maND}.` : `Đã thêm khách thuê ${maND} (mật khẩu mặc định 123456).`, 'ok');
+      thongBao(laSua ? `Đã cập nhật khách thuê ${khachDangSua.maND}.` : `Đã thêm khách thuê ${maND} kèm tài khoản đăng nhập thành công!`, 'ok');
       khachDangSua = null;
       await hienThi();
     }
