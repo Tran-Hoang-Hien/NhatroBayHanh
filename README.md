@@ -55,7 +55,11 @@ npm install
 node server.js
 ```
 
-Mở trình duyệt và truy cập: `http://localhost:3000` (hoặc `http://localhost:3000/MHDangNhap.html`).
+Mở trình duyệt và truy cập: `http://localhost:3000` (server tự chuyển sang `http://localhost:3000/ui/MHDangNhap.html`).
+
+> Lưu ý: nếu PostgreSQL của bạn dùng mật khẩu khác `postgres`, hãy đặt biến môi trường trước khi chạy:
+> `set DB_PASSWORD=mat_khau_cua_ban` (Windows) hoặc `export DB_PASSWORD=mat_khau_cua_ban` (Linux/macOS).
+> Có thể đặt thêm `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `PORT`.
 
 ## 3. Tài khoản mẫu
 

@@ -579,3 +579,129 @@ textarea:focus {
     padding: 14px;
   }
 }
+
+
+/* =========================================================
+ * Bổ sung các lớp dùng cho màn hình Đăng nhập / Danh mục phòng /
+ * Tra cứu phòng & hợp đồng (trước đây thiếu trong file CSS)
+ * ========================================================= */
+
+/* Khung đăng nhập căn giữa màn hình */
+.khung-dang-nhap {
+  width: 100%;
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 24px 26px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.khung-dang-nhap h2 {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  color: #0f3a8d;
+  margin-bottom: 16px;
+}
+
+.khung-dang-nhap label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #334155;
+}
+
+/* Nhãn thương hiệu / tiêu đề menu trong sidebar */
+.sidebar .brand {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f3a8d;
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+}
+
+.sidebar .menu-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #1e293b;
+  letter-spacing: 0.3px;
+  padding-left: 2px;
+}
+
+/* Thanh lọc & form nhập của màn hình Danh mục phòng trọ */
+.thanh-loc,
+.form-nhap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Thẻ nội dung của màn hình Khách thuê */
+.card {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0f3a8d;
+  margin-bottom: 12px;
+}
+
+.card hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 14px 0;
+}
+
+.card small {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.card .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.card .ghi-chu {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+/* Hộp thông báo đơn giản */
+.thong-bao {
+  padding: 10px 14px;
+  border-radius: 3px;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}

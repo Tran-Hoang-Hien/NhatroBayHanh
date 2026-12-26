@@ -34,6 +34,7 @@
             <option value="Tất cả">Tất cả</option>
             <option value="Đang hiệu lực">Đang hiệu lực</option>
             <option value="Sắp hết hạn">Sắp hết hạn</option>
+            <option value="Chờ thanh lý">Chờ thanh lý</option>
             <option value="Đã thanh lý">Đã thanh lý</option>
           </select>
           <button id="btnDatLai" onclick="btnDatLai_Click()">Đặt lại</button>
@@ -47,9 +48,7 @@
       <div class="khung-thanh-toan">
         <div class="nhom-loc">
           <input id="txtMaHD" type="text" placeholder="Mã HĐ (VD: HD001)">
-          <select id="cbbKhachThue">
-            <option value="KH001">KH001 - Nguyễn Văn Minh</option>
-          </select>
+          <select id="cbbKhachThue"></select>
           <select id="cbbPhong">
             <option value="P102">P102 - Phòng 102</option>
           </select>
@@ -161,6 +160,21 @@
         const opt = document.createElement('option');
         opt.value = p.maPhong;
         opt.textContent = p.maPhong + ' - ' + p.tenPhong + ' (' + p.trangThai + ')';
+        sel.appendChild(opt);
+      }
+    }
+
+    async function taiDanhSachKhachThueChoCombo() {
+      const res = await fetch('/api/khach-thue');
+      const kq = await res.json();
+      if (!kq.ok) return;
+      const sel = document.getElementById('cbbKhachThue');
+      sel.innerHTML = '';
+      for (let i = 0; i < kq.data.length; i++) {
+        const kt = kq.data[i];
+        const opt = document.createElement('option');
+        opt.value = kt.maKhachThue;
+        opt.textContent = kt.maKhachThue + ' - ' + (kt.hoTen || kt.maND);
         sel.appendChild(opt);
       }
     }
@@ -299,6 +313,7 @@
 
     window.addEventListener('DOMContentLoaded', function () {
       taiDanhSachPhongChoCombo();
+      taiDanhSachKhachThueChoCombo();
       hienThi();
     });
   </script>

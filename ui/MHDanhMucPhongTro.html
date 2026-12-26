@@ -6,9 +6,27 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+  <header class="topbar">
+    <div class="ten-he-thong">Nhà trọ Bảy Hạnh</div>
+    <div class="thong-tin-phai">
+      <span id="lblNguoiDung">Chủ trọ</span>
+      <a class="btn-dang-xuat" href="/ui/MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
   <div class="khung-chinh">
-    <h2>Thiết lập danh mục phòng trọ</h2>
-    <p id="lblThongKePhong"></p>
+    <aside class="sidebar">
+      <div class="tieu-de-menu">Menu chức năng</div>
+      <a class="menu-btn active" href="/ui/MHDanhMucPhongTro.html">Danh mục phòng trọ</a>
+      <a class="menu-btn" href="/ui/MHHopDongThue.html">Hợp đồng thuê</a>
+      <a class="menu-btn" href="/ui/MHBaoCaoDoanhThuCongNo.html">Doanh thu &amp; Công nợ</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>Thiết lập danh mục phòng trọ</h1>
+      </div>
+      <p id="lblThongKePhong"></p>
 
     <div class="thanh-loc">
       <input id="txtTimTenPhong" type="text" placeholder="Tìm tên phòng...">
@@ -49,8 +67,9 @@
           <th>Chọn</th>
         </tr>
       </thead>
-      <tbody id="dsPhongTro"></tbody>
-    </table>
+        <tbody id="dsPhongTro"></tbody>
+      </table>
+    </main>
   </div>
 
   <script>
@@ -227,7 +246,19 @@
       btnDatLai_Click();
     }
 
+    function hienThiNguoiDung() {
+      let nguoiDung = {};
+      try {
+        nguoiDung = JSON.parse(sessionStorage.getItem('nguoiDung') || localStorage.getItem('nguoiDung') || '{}') || {};
+      } catch (e) {
+        nguoiDung = {};
+      }
+      const ten = nguoiDung.hoTen || 'Chủ trọ';
+      document.getElementById('lblNguoiDung').textContent = 'Chủ trọ: ' + ten;
+    }
+
     window.addEventListener('DOMContentLoaded', function () {
+      hienThiNguoiDung();
       document.getElementById('txtTimTenPhong').addEventListener('input', hienThi);
       document.getElementById('cbbTrangThai').addEventListener('change', hienThi);
       hienThi();

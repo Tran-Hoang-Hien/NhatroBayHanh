@@ -10,6 +10,30 @@ class KhachThue {
     this.soNguoiOCung = Number(duLieu.soNguoiOCung || 0);
   }
 
+  static async layDanhSach() {
+    try {
+      const ds = await KhachThueDB.docDanhSachKhachThue();
+      const ketQua = ds.map(function (item) {
+        return {
+          maKhachThue: item.maKhachThue,
+          maND: item.maND,
+          hoTen: item.hoTen,
+          soDienThoai: item.soDienThoai,
+          diaChi: item.diaChi,
+          soNguoiOCung: Number(item.soNguoiOCung || 0)
+        };
+      });
+      return { ok: true, data: ketQua, error: null };
+    } catch (err) {
+      console.error("Lỗi layDanhSach khách thuê:", err);
+      return {
+        ok: false,
+        data: null,
+        error: err.message || "Lỗi truy vấn danh sách khách thuê",
+      };
+    }
+  }
+
   static async layThongTinKhach(maND) {
     try {
       if (!maND) {

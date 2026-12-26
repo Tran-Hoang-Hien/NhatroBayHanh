@@ -7,25 +7,25 @@
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
+    <header class="topbar">
+      <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+      <div class="thong-tin-phai">
+        <span id="lblUserInfo">Khách thuê</span>
+        <a class="btn-dang-xuat" href="./MHDangNhap.html">Đăng xuất</a>
+      </div>
+    </header>
+
     <div class="khung-chinh">
       <aside class="sidebar">
-        <div class="brand">NHÀ TRỌ BẢY HẠNH</div>
-        <div class="menu-title">MENU KHÁCH THUÊ</div>
-        <a class="menu-btn" href="./MHThongTinCaNhan.html">Thông tin cá nhân</a>
-        <a class="menu-btn active" href="./MHPhongVaHopDong.html"
-          >Phòng &amp; Hợp đồng</a
-        >
-        <a class="menu-btn" href="./MHBaoCaoSuCo.html">Báo cáo sự cố</a>
-        <a class="menu-btn" href="./MHThanhToanHoaDon.html"
-          >Thanh toán hóa đơn</a
-        >
+        <div class="tieu-de-menu">Menu khách thuê</div>
+        <a class="menu-btn active" href="./MHPhongVaHopDong.html">Phòng &amp; Hợp đồng</a>
+        <a class="menu-btn" href="./MHThanhToanHoaDon.html">Thanh toán hóa đơn</a>
       </aside>
 
       <main class="noi-dung">
-        <header class="topbar">
-          <h2>THÔNG TIN PHÒNG &amp; HỢP ĐỒNG</h2>
-          <div id="lblUserInfo">Khách thuê</div>
-        </header>
+        <div class="tieu-de-trang">
+          <h1>Thông tin phòng &amp; hợp đồng</h1>
+        </div>
 
         <div id="lblThongBao" class="thong-bao" style="display: none"></div>
 
@@ -92,10 +92,28 @@
     </div>
 
     <script>
-      // Biến trạng thái theo đặc tả người C
-      let maND = localStorage.getItem("maND") || "KH001";
+      // Lấy mã người dùng từ phiên đăng nhập (sessionStorage do MHDangNhap lưu)
+      let nguoiDung = {};
+      try {
+        nguoiDung = JSON.parse(
+          sessionStorage.getItem("nguoiDung") ||
+            localStorage.getItem("nguoiDung") ||
+            "{}",
+        ) || {};
+      } catch (e) {
+        nguoiDung = {};
+      }
+      let maND = nguoiDung.maND || localStorage.getItem("maND") || "KH001";
       let thongTinPhong = null;
       let thongTinHopDong = null;
+
+      function hienThiNguoiDung() {
+        const lbl = document.getElementById("lblUserInfo");
+        const ten = nguoiDung.hoTen || maND;
+        lbl.textContent = nguoiDung.maPhong
+          ? "Khách thuê: " + ten + " | " + nguoiDung.maPhong
+          : "Khách thuê: " + ten;
+      }
 
       function thongBao(msg, isError = false) {
         const el = document.getElementById("lblThongBao");
@@ -170,8 +188,7 @@
             "</span>";
 
           const daGuiYeuCau =
-            hd.trangThaiTraPhong === "Chờ chủ trọ thanh lý" ||
-            hd.trangThai === "Đã thanh lý";
+            hd.trangThai === "Chờ thanh lý" || hd.trangThai === "Đã thanh lý";
           document.getElementById("lblTrangThaiTraPhong").textContent =
             "Trạng thái trả phòng: " +
             (daGuiYeuCau ? "Chờ chủ trọ thanh lý" : "Chưa gửi yêu cầu");
@@ -207,7 +224,7 @@
           const res = await fetch(
             "/api/hop-dong/" +
               encodeURIComponent(thongTinHopDong.maHD) +
-              "/thanh-ly",
+              "/tra-phong",
             {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
@@ -237,7 +254,10 @@
       document
         .getElementById("btnTraPhong")
         .addEventListener("click", btnTraPhong_Click);
-      window.addEventListener("DOMContentLoaded", hienThi);
+      window.addEventListener("DOMContentLoaded", function () {
+        hienThiNguoiDung();
+        hienThi();
+      });
     </script>
   </body>
 </html>

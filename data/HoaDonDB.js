@@ -85,6 +85,16 @@ class HoaDonDB {
     return rows.map(chuanHoaHoaDon);
   }
 
+  static async docHoaDonTheoHD(maHD) {
+    const sql = `
+      ${SELECT_HOADON_JOIN}
+      WHERE h."maHD" = $1
+      ORDER BY h."kyHoaDon" DESC, h."maHoaDon" DESC
+    `;
+    const rows = await chaySQL(sql, [maHD]);
+    return rows.map(chuanHoaHoaDon);
+  }
+
   static async docDanhSachHoaDon(boLoc = {}) {
     const dieuKien = [];
     const params = [];

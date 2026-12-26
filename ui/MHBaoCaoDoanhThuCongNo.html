@@ -10,20 +10,17 @@
   <header class="topbar">
     <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
     <div class="thong-tin-phai">
-      <span>Đang đăng nhập: Chủ trọ (Bảy Hạnh) | Tổng: 25 phòng</span>
-      <a class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+      <span id="lblNguoiDung">Đang đăng nhập: Chủ trọ</span>
+      <a class="btn-dang-xuat" href="/ui/MHDangNhap.html">Đăng xuất</a>
     </div>
   </header>
 
   <div class="khung-chinh">
     <aside class="sidebar">
       <div class="tieu-de-menu">MENU CHỨC NĂNG</div>
-      <a class="menu-btn" href="MHDanhMucPhongTro.html">Danh mục phòng trọ</a>
-      <a class="menu-btn" href="MHHopDongThue.html">Khách thuê</a>
-      <a class="menu-btn" href="MHHopDongThue.html">Hợp đồng thuê</a>
-      <a class="menu-btn" href="MHBaoCaoDoanhThuCongNo.html">Lập hóa đơn</a>
-      <a class="menu-btn" href="MHBaoCaoDoanhThuCongNo.html">Tiếp nhận sự cố</a>
-      <a class="menu-btn active" href="MHBaoCaoDoanhThuCongNo.html">Doanh thu và Công nợ</a>
+      <a class="menu-btn" href="/ui/MHDanhMucPhongTro.html">Danh mục phòng trọ</a>
+      <a class="menu-btn" href="/ui/MHHopDongThue.html">Hợp đồng thuê</a>
+      <a class="menu-btn active" href="/ui/MHBaoCaoDoanhThuCongNo.html">Doanh thu và Công nợ</a>
     </aside>
 
     <main class="noi-dung">
@@ -226,9 +223,23 @@
       thongBao(`Đã xuất file báo cáo kỳ "${ky}" thành công!`, 'ok');
     }
 
+    function hienThiNguoiDung() {
+      let nguoiDung = {};
+      try {
+        nguoiDung = JSON.parse(sessionStorage.getItem('nguoiDung') || localStorage.getItem('nguoiDung') || '{}') || {};
+      } catch (e) {
+        nguoiDung = {};
+      }
+      const ten = nguoiDung.hoTen || 'Chủ trọ';
+      document.getElementById('lblNguoiDung').textContent = 'Đang đăng nhập: ' + ten;
+    }
+
     document.getElementById('cbbKyBaoCao').addEventListener('change', hienThi);
     document.getElementById('btnXuatBaoCao').addEventListener('click', btnXuatBaoCao_Click);
-    window.addEventListener('DOMContentLoaded', hienThi);
+    window.addEventListener('DOMContentLoaded', function () {
+      hienThiNguoiDung();
+      hienThi();
+    });
   </script>
 </body>
 </html>

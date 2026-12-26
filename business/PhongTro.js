@@ -41,6 +41,19 @@ class PhongTro {
       if (TRANG_THAI_HOP_LE.indexOf(phong.trangThai) === -1) {
         return { ok: false, data: null, error: 'Trang thai phong khong hop le' };
       }
+      if (!(phong.giaThue >= 0)) {
+        return { ok: false, data: null, error: 'Gia thue phai la so khong am' };
+      }
+
+      // Giao dien gui maND (vd: CT001) -> doi sang maChuTro tuong ung
+      const chuTroRows = await chaySQL(
+        'SELECT "maChuTro" FROM "ChuTro" WHERE "maChuTro" = $1 OR "maND" = $1 LIMIT 1',
+        [phong.maChuTro]
+      );
+      if (chuTroRows.length === 0) {
+        return { ok: false, data: null, error: 'Khong tim thay chu tro ' + phong.maChuTro };
+      }
+      phong.maChuTro = chuTroRows[0].maChuTro;
 
       const daCo = await PhongTroDB.docPhongTro(phong.maPhong);
       if (daCo) {
