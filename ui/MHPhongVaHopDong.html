@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phòng &amp; Hợp đồng - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .the-thong-tin {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .the-thong-tin h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f3a8d;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .luoi-3-cot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .luoi-2-cot {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 24px;
+      align-items: center;
+    }
+    .dong-chi-tiet {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .dong-chi-tiet .nhan {
+      min-width: 130px;
+      font-size: 13.5px;
+      color: #475569;
+    }
+    .dong-chi-tiet .gia-tri {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .cot-phong .nhan {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    .cot-phong .gia-tri {
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .cot-phong .gia-tri.gia-xanh {
+      color: #0f3a8d;
+    }
+    .duong-ke {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 18px 0;
+    }
+    .hang-tra-phong {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    @media (max-width: 768px) {
+      .luoi-3-cot,
+      .luoi-2-cot {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+    <div class="thong-tin-phai">
+      <span id="lblHeaderKhach">Khách thuê: KH001</span>
+      <a class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
+  <div class="khung-chinh">
+    <aside class="sidebar">
+      <div class="tieu-de-menu">MENU KHÁCH THUÊ</div>
+      <a class="menu-btn" href="MHPhongVaHopDong.html">Thông tin cá nhân</a>
+      <a class="menu-btn active" href="MHPhongVaHopDong.html">Phòng &amp; Hợp đồng</a>
+      <a class="menu-btn" href="MHPhongVaHopDong.html">Báo cáo sự cố</a>
+      <a class="menu-btn" href="MHThanhToanHoaDon.html">Thanh toán hóa đơn</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>THÔNG TIN PHÒNG &amp; HỢP ĐỒNG</h1>
+      </div>
+
+      <section class="the-thong-tin">
+        <h3>THÔNG TIN PHÒNG</h3>
+        <div class="luoi-3-cot">
+          <div class="cot-phong">
+            <div class="nhan">Tên phòng</div>
+            <div id="lblTenPhong" class="gia-tri">—</div>
+          </div>
+          <div class="cot-phong">
+            <div class="nhan">Giá thuê</div>
+            <div id="lblGiaThue" class="gia-tri gia-xanh">—</div>
+          </div>
+          <div class="cot-phong">
+            <div class="nhan">Khu vực</div>
+            <div id="lblTang" class="gia-tri">—</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="the-thong-tin">
+        <h3>THÔNG TIN HỢP ĐỒNG</h3>
+        <div class="luoi-2-cot">
+          <div class="dong-chi-tiet">
+            <span class="nhan">Hiệu lực hợp đồng</span>
+            <span id="lblHieuLucHD" class="gia-tri">—</span>
+          </div>
+          <div class="dong-chi-tiet">
+            <span class="nhan">Trạng thái</span>
+            <span id="lblTrangThai" class="badge-ok">Đang hiệu lực</span>
+          </div>
+          <div class="dong-chi-tiet">
+            <span class="nhan">Tiền cọc</span>
+            <span id="lblTienCoc" class="gia-tri">—</span>
+          </div>
+          <div class="dong-chi-tiet">
+            <span class="nhan">Bản hợp đồng</span>
+            <button id="btnXemPDF" class="btn-primary" type="button" style="min-width: 118px;">Xem PDF</button>
+          </div>
+        </div>
+
+        <hr class="duong-ke" />
+
+        <div class="hang-tra-phong">
+          <div>
+            <strong>Trạng thái trả phòng:</strong>
+            <span id="lblTrangThaiTraPhong">Chưa gửi yêu cầu</span>
+          </div>
+          <button id="btnTraPhong" class="btn-danger" type="button" style="min-width: 130px;">Trả phòng</button>
+        </div>
+      </section>
+
+      <div id="lblThongBao" class="hop-thong-bao"></div>
+
+      <p class="ghi-chu-chan">
+        * Khi bấm [Trả phòng], hệ thống ghi nhận yêu cầu và chuyển sang chờ chủ trọ xác nhận thanh lý hợp đồng (không tự kết thúc ngay).
+      </p>
+    </main>
+  </div>
+
+  <script>
+    let maND = 'KH001';
+    let thongTinPhong = null;
+    let thongTinHopDong = null;
+
+    function dinhDangTien(so) {
+      return Number(so || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function dinhDangNgayVN(iso) {
+      if (!iso || !iso.includes('-')) return iso || '';
+      const [y, m, d] = iso.slice(0, 10).split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      if (!msg) {
+        el.textContent = '';
+        el.className = 'hop-thong-bao';
+        return;
+      }
+      el.textContent = msg;
+      el.className = `hop-thong-bao hien ${loai}`;
+    }
+
+    async function hienThi() {
+      const params = new URLSearchParams(window.location.search);
+      let userLocal = null;
+      try {
+        userLocal = JSON.parse(localStorage.getItem('nguoiDung') || 'null');
+      } catch (e) {
+        userLocal = null;
+      }
+      maND = params.get('maND') || (userLocal && userLocal.maND) || localStorage.getItem('maND') || 'KH001';
+
+      try {
+        const res = await fetch(`/api/hop-dong?maND=${encodeURIComponent(maND)}`);
+        const json = await res.json();
+        if (!json.ok || !Array.isArray(json.data) || json.data.length === 0) {
+          thongBao('Bạn hiện chưa có hợp đồng thuê phòng nào.', 'info');
+          return;
+        }
+
+        thongTinHopDong = json.data.find((h) => h.trangThai !== 'Đã thanh lý') || json.data[0];
+        thongTinPhong = {
+          maPhong: thongTinHopDong.maPhong,
+          tenPhong: thongTinHopDong.tenPhong,
+          tang: thongTinHopDong.tang,
+          giaThue: thongTinHopDong.giaThue
+        };
+
+        document.getElementById('lblHeaderKhach').textContent =
+          `Khách thuê: ${thongTinHopDong.hoTen || maND} | ${thongTinPhong.tenPhong || thongTinPhong.maPhong}`;
+        document.getElementById('lblTenPhong').textContent = thongTinPhong.tenPhong || thongTinPhong.maPhong;
+        document.getElementById('lblGiaThue').textContent = `${dinhDangTien(thongTinPhong.giaThue)} / tháng`;
+        document.getElementById('lblTang').textContent = thongTinPhong.tang || '—';
+        document.getElementById('lblHieuLucHD').textContent =
+          `${dinhDangNgayVN(thongTinHopDong.ngayBatDau)} – ${dinhDangNgayVN(thongTinHopDong.ngayKetThuc)}`;
+        document.getElementById('lblTienCoc').textContent = dinhDangTien(thongTinHopDong.tienCoc);
+
+        const lblTT = document.getElementById('lblTrangThai');
+        lblTT.textContent = thongTinHopDong.trangThai;
+        lblTT.className = thongTinHopDong.trangThai === 'Đang hiệu lực'
+          ? 'badge-ok'
+          : (thongTinHopDong.trangThai === 'Sắp hết hạn' ? 'badge-warn' : 'badge-err');
+
+        const btnTra = document.getElementById('btnTraPhong');
+        if (thongTinHopDong.trangThai === 'Đã thanh lý') {
+          document.getElementById('lblTrangThaiTraPhong').textContent = 'Đã thanh lý hợp đồng';
+          btnTra.disabled = true;
+        } else {
+          document.getElementById('lblTrangThaiTraPhong').textContent = 'Chưa gửi yêu cầu';
+          btnTra.disabled = false;
+        }
+      } catch (err) {
+        thongBao('Không kết nối được tới máy chủ. Vui lòng kiểm tra server.js.', 'err');
+      }
+    }
+
+    function btnXemPDF_Click() {
+      if (!thongTinHopDong || !thongTinHopDong.banKyPDF) {
+        thongBao('Hợp đồng này hiện chưa có bản ký PDF.', 'info');
+        return;
+      }
+      thongBao(`Đang mở bản ký hợp đồng PDF: ${thongTinHopDong.banKyPDF}`, 'info');
+    }
+
+    async function btnTraPhong_Click() {
+      if (!thongTinHopDong) return;
+      if (!confirm(`Xác nhận gửi yêu cầu trả phòng cho hợp đồng ${thongTinHopDong.maHD}?`)) return;
+
+      try {
+        const res = await fetch(`/api/hop-dong/${encodeURIComponent(thongTinHopDong.maHD)}/thanh-ly`, {
+          method: 'PATCH'
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          thongBao(json.error || 'Không thể gửi yêu cầu trả phòng.', 'err');
+          return;
+        }
+        document.getElementById('lblTrangThaiTraPhong').textContent = 'Đã thanh lý / Trả phòng';
+        thongBao(`Đã ghi nhận trả phòng & thanh lý hợp đồng ${thongTinHopDong.maHD} thành công!`, 'ok');
+        await hienThi();
+      } catch (err) {
+        thongBao('Lỗi kết nối khi gửi yêu cầu trả phòng.', 'err');
+      }
+    }
+
+    document.getElementById('btnXemPDF').addEventListener('click', btnXemPDF_Click);
+    document.getElementById('btnTraPhong').addEventListener('click', btnTraPhong_Click);
+    window.addEventListener('DOMContentLoaded', hienThi);
+  </script>
+</body>
+</html>

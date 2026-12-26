@@ -1,0 +1,13 @@
+{
+  "name": "nhatro-bayhanh",
+  "version": "1.0.0",
+  "description": "Hệ thống Quản lý Nhà trọ Bảy Hạnh - Kiến trúc 3 tầng (HTML/CSS + Node.js + PostgreSQL)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiết lập danh mục phòng trọ - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .nut-sua-nho {
+      background: #e0f2fe;
+      border: 1px solid #38bdf8;
+      color: #0369a1;
+      padding: 4px 12px;
+      border-radius: 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nut-xoa-nho {
+      background: #fee2e2;
+      border: 1px solid #f87171;
+      color: #b91c1c;
+      padding: 4px 12px;
+      border-radius: 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .o-phong-trong {
+      background-color: #dbeafe !important;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .phan-trang {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .phan-trang .cac-nut {
+      display: flex;
+      gap: 6px;
+    }
+    .phan-trang button {
+      padding: 5px 11px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .phan-trang button.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .form-grid label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .form-grid input,
+    .form-grid select {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+    <div class="thong-tin-phai">
+      <span id="lblHeaderTong">Đang đăng nhập: Chủ trọ (Bảy Hạnh) | Tổng: 25 phòng</span>
+      <a class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
+  <div class="khung-chinh">
+    <aside class="sidebar">
+      <div class="tieu-de-menu">MENU CHỨC NĂNG</div>
+      <a class="menu-btn active" href="MHDanhMucPhongTro.html">Danh mục phòng trọ</a>
+      <a class="menu-btn" href="MHHopDongThue.html">Khách thuê</a>
+      <a class="menu-btn" href="MHHopDongThue.html">Hợp đồng thuê</a>
+      <a class="menu-btn" href="MHBaoCaoDoanhThuCongNo.html">Lập hóa đơn</a>
+      <a class="menu-btn" href="MHBaoCaoDoanhThuCongNo.html">Tiếp nhận sự cố</a>
+      <a class="menu-btn" href="MHBaoCaoDoanhThuCongNo.html">Doanh thu và Công nợ</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>THIẾT LẬP DANH MỤC PHÒNG TRỌ</h1>
+        <div id="lblThongKePhong" class="thong-ke-nhanh">Đã thuê: 0 | Phòng trống: 0 | Có sự cố: 0</div>
+      </div>
+
+      <section class="thanh-cong-cu">
+        <div class="nhom-loc">
+          <input id="txtTimTenPhong" type="text" placeholder="Tìm tên phòng..." />
+          <select id="cbbTrangThai">
+            <option value="">Trạng thái: Tất cả</option>
+            <option value="Trống">Trống</option>
+            <option value="Đã thuê">Đã thuê</option>
+            <option value="Có sự cố">Có sự cố</option>
+          </select>
+          <button id="btnDatLai" type="button" style="padding: 7px 14px; border: 1px solid #94a3b8; background: #e2e8f0; border-radius: 3px; cursor: pointer; font-weight: 600;">Đặt lại</button>
+        </div>
+        <div class="nhom-nut">
+          <button id="btnThemPhong" class="btn-primary" type="button">+ Thêm phòng</button>
+          <button id="btnSua" class="btn-success" type="button" style="display: none;">Sửa</button>
+          <button id="btnXoa" class="btn-danger" type="button" style="display: none;">Xóa</button>
+        </div>
+      </section>
+
+      <div id="lblThongBao" class="hop-thong-bao"></div>
+
+      <section class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Tên phòng</th>
+              <th>Tầng</th>
+              <th>Giá thuê/tháng</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="dsPhongTro">
+            <tr>
+              <td colspan="6">Đang tải danh mục phòng trọ...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="phan-trang">
+        <div id="lblPhanTrang">Hiển thị 0 / 0 phòng</div>
+        <div id="cacNutTrang" class="cac-nut"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal thêm / sửa phòng -->
+  <div id="modalPhong" class="modal-nen">
+    <div class="modal-hop">
+      <h3 id="tieuDeModalPhong">Thêm phòng trọ</h3>
+      <div class="form-grid">
+        <div>
+          <label for="inpMaPhong">Mã phòng</label>
+          <input id="inpMaPhong" type="text" placeholder="VD: P309" />
+        </div>
+        <div>
+          <label for="inpTenPhong">Tên phòng</label>
+          <input id="inpTenPhong" type="text" placeholder="VD: Phòng 309" />
+        </div>
+        <div>
+          <label for="inpTang">Tầng</label>
+          <input id="inpTang" type="text" placeholder="VD: Tầng 3" />
+        </div>
+        <div>
+          <label for="inpGiaThue">Giá thuê/tháng (VNĐ)</label>
+          <input id="inpGiaThue" type="number" min="0" step="100000" value="2500000" />
+        </div>
+        <div style="grid-column: span 2;">
+          <label for="inpTrangThai">Trạng thái</label>
+          <select id="inpTrangThai">
+            <option value="Trống">Trống</option>
+            <option value="Đã thuê">Đã thuê</option>
+            <option value="Có sự cố">Có sự cố</option>
+          </select>
+        </div>
+      </div>
+      <div class="chan-modal">
+        <button id="btnDongModalPhong" class="btn-danger" type="button">Hủy</button>
+        <button id="btnLuuPhong" class="btn-primary" type="button">Lưu thông tin</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let dsPhongTro = [];
+    let phongDangSua = null;
+    let trangHienTai = 1;
+    const SO_DONG_MOI_TRANG = 10;
+
+    function dinhDangTien(so) {
+      return Number(so || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      if (!msg) {
+        el.textContent = '';
+        el.className = 'hop-thong-bao';
+        return;
+      }
+      el.textContent = msg;
+      el.className = `hop-thong-bao hien ${loai}`;
+    }
+
+    function lopOTrangThai(tt) {
+      if (tt === 'Đã thuê') return 'o-trang-thai-ok';
+      if (tt === 'Có sự cố') return 'o-trang-thai-warn';
+      return 'o-phong-trong';
+    }
+
+    function veBang() {
+      const tbody = document.getElementById('dsPhongTro');
+      const tong = dsPhongTro.length;
+      const soDaThue = dsPhongTro.filter((p) => p.trangThai === 'Đã thuê').length;
+      const soTrong = dsPhongTro.filter((p) => p.trangThai === 'Trống').length;
+      const soSuCo = dsPhongTro.filter((p) => p.trangThai === 'Có sự cố').length;
+
+      document.getElementById('lblThongKePhong').textContent =
+        `Đã thuê: ${soDaThue} | Phòng trống: ${soTrong} | Có sự cố: ${soSuCo}`;
+      document.getElementById('lblHeaderTong').textContent =
+        `Đang đăng nhập: Chủ trọ (Bảy Hạnh) | Tổng: ${tong} phòng`;
+
+      if (tong === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">Không tìm thấy phòng phù hợp.</td></tr>';
+        document.getElementById('lblPhanTrang').textContent = 'Hiển thị 0 / 0 phòng';
+        document.getElementById('cacNutTrang').innerHTML = '';
+        return;
+      }
+
+      const tongTrang = Math.max(1, Math.ceil(tong / SO_DONG_MOI_TRANG));
+      if (trangHienTai > tongTrang) trangHienTai = tongTrang;
+      const batDau = (trangHienTai - 1) * SO_DONG_MOI_TRANG;
+      const ketThuc = Math.min(tong, batDau + SO_DONG_MOI_TRANG);
+      const trangData = dsPhongTro.slice(batDau, ketThuc);
+
+      tbody.innerHTML = trangData.map((p, i) => `
+        <tr>
+          <td>${batDau + i + 1}</td>
+          <td><strong>${p.tenPhong}</strong></td>
+          <td>${p.tang}</td>
+          <td>${dinhDangTien(p.giaThue)}</td>
+          <td class="${lopOTrangThai(p.trangThai)}">${p.trangThai === 'Trống' ? 'Phòng trống' : p.trangThai}</td>
+          <td>
+            <div class="nhom-nut">
+              <button type="button" class="nut-sua-nho" data-ma="${p.maPhong}">Sửa</button>
+              <button type="button" class="nut-xoa-nho" data-ma="${p.maPhong}">Xóa</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.nut-sua-nho').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ma = btn.getAttribute('data-ma');
+          phongDangSua = dsPhongTro.find((x) => x.maPhong === ma) || null;
+          btnSua_Click();
+        });
+      });
+
+      tbody.querySelectorAll('.nut-xoa-nho').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ma = btn.getAttribute('data-ma');
+          phongDangSua = dsPhongTro.find((x) => x.maPhong === ma) || null;
+          btnXoa_Click();
+        });
+      });
+
+      document.getElementById('lblPhanTrang').textContent =
+        `Hiển thị ${batDau + 1} - ${ketThuc} / ${tong} phòng`;
+
+      const nav = document.getElementById('cacNutTrang');
+      let htmlNav = `<button type="button" id="btnTrangTruoc" ${trangHienTai <= 1 ? 'disabled' : ''}>‹ Trước</button>`;
+      for (let t = 1; t <= tongTrang; t++) {
+        htmlNav += `<button type="button" class="${t === trangHienTai ? 'active' : ''}" data-trang="${t}">${t}</button>`;
+      }
+      htmlNav += `<button type="button" id="btnTrangSau" ${trangHienTai >= tongTrang ? 'disabled' : ''}>Sau ›</button>`;
+      nav.innerHTML = htmlNav;
+
+      nav.querySelectorAll('button[data-trang]').forEach((b) => {
+        b.addEventListener('click', () => {
+          trangHienTai = Number(b.getAttribute('data-trang'));
+          veBang();
+        });
+      });
+      document.getElementById('btnTrangTruoc').addEventListener('click', () => {
+        if (trangHienTai > 1) { trangHienTai--; veBang(); }
+      });
+      document.getElementById('btnTrangSau').addEventListener('click', () => {
+        if (trangHienTai < tongTrang) { trangHienTai++; veBang(); }
+      });
+    }
+
+    async function hienThi() {
+      const tenPhong = document.getElementById('txtTimTenPhong').value.trim();
+      const trangThai = document.getElementById('cbbTrangThai').value;
+      const qs = new URLSearchParams();
+      if (tenPhong) qs.set('tenPhong', tenPhong);
+      if (trangThai) qs.set('trangThai', trangThai);
+
+      try {
+        const res = await fetch(`/api/phong${qs.toString() ? '?' + qs.toString() : ''}`);
+        const json = await res.json();
+        if (!json.ok) {
+          thongBao(json.error || 'Không thể tải danh mục phòng.', 'err');
+          return;
+        }
+        dsPhongTro = Array.isArray(json.data) ? json.data : [];
+        veBang();
+      } catch (err) {
+        thongBao('Không kết nối được tới máy chủ. Vui lòng kiểm tra server.js.', 'err');
+      }
+    }
+
+    function btnDatLai_Click() {
+      document.getElementById('txtTimTenPhong').value = '';
+      document.getElementById('cbbTrangThai').value = '';
+      trangHienTai = 1;
+      thongBao('');
+      hienThi();
+    }
+
+    function moModal(laSua) {
+      document.getElementById('tieuDeModalPhong').textContent = laSua ? `Sửa phòng ${phongDangSua.maPhong}` : 'Thêm phòng trọ mới';
+      const inpMa = document.getElementById('inpMaPhong');
+      inpMa.disabled = laSua;
+      if (laSua && phongDangSua) {
+        inpMa.value = phongDangSua.maPhong;
+        document.getElementById('inpTenPhong').value = phongDangSua.tenPhong;
+        document.getElementById('inpTang').value = phongDangSua.tang;
+        document.getElementById('inpGiaThue').value = phongDangSua.giaThue;
+        document.getElementById('inpTrangThai').value = phongDangSua.trangThai;
+      } else {
+        inpMa.value = '';
+        document.getElementById('inpTenPhong').value = '';
+        document.getElementById('inpTang').value = 'Tầng 1';
+        document.getElementById('inpGiaThue').value = 2500000;
+        document.getElementById('inpTrangThai').value = 'Trống';
+      }
+      document.getElementById('modalPhong').classList.add('hien');
+    }
+
+    function btnThemPhong_Click() {
+      phongDangSua = null;
+      moModal(false);
+    }
+
+    function btnSua_Click() {
+      if (!phongDangSua) {
+        thongBao('Vui lòng chọn phòng cần sửa.', 'err');
+        return;
+      }
+      moModal(true);
+    }
+
+    async function luuPhong() {
+      const maPhong = document.getElementById('inpMaPhong').value.trim();
+      const tenPhong = document.getElementById('inpTenPhong').value.trim();
+      const tang = document.getElementById('inpTang').value.trim();
+      const giaThue = Number(document.getElementById('inpGiaThue').value);
+      const trangThai = document.getElementById('inpTrangThai').value;
+
+      const laSua = Boolean(phongDangSua);
+      const url = laSua ? `/api/phong/${encodeURIComponent(phongDangSua.maPhong)}` : '/api/phong';
+      const method = laSua ? 'PUT' : 'POST';
+      const body = laSua
+        ? { tenPhong, tang, giaThue, trangThai }
+        : { maPhong, tenPhong, tang, giaThue, trangThai, maChuTro: 'CT001' };
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          thongBao(json.error || 'Lưu phòng thất bại.', 'err');
+          return;
+        }
+        document.getElementById('modalPhong').classList.remove('hien');
+        thongBao(laSua ? `Đã cập nhật phòng ${phongDangSua.maPhong}.` : `Đã thêm phòng ${maPhong} thành công!`, 'ok');
+        phongDangSua = null;
+        await hienThi();
+      } catch (err) {
+        thongBao('Lỗi kết nối khi lưu phòng.', 'err');
+      }
+    }
+
+    async function btnXoa_Click() {
+      if (!phongDangSua) return;
+      if (!confirm(`Bạn có chắc muốn xóa ${phongDangSua.tenPhong} (${phongDangSua.maPhong})?`)) return;
+
+      try {
+        const res = await fetch(`/api/phong/${encodeURIComponent(phongDangSua.maPhong)}`, { method: 'DELETE' });
+        const json = await res.json();
+        if (!json.ok) {
+          thongBao(json.error || 'Không thể xóa phòng.', 'err');
+          return;
+        }
+        thongBao(`Đã xóa phòng ${phongDangSua.maPhong}.`, 'ok');
+        phongDangSua = null;
+        await hienThi();
+      } catch (err) {
+        thongBao('Lỗi kết nối khi xóa phòng.', 'err');
+      }
+    }
+
+    document.getElementById('txtTimTenPhong').addEventListener('input', () => { trangHienTai = 1; hienThi(); });
+    document.getElementById('cbbTrangThai').addEventListener('change', () => { trangHienTai = 1; hienThi(); });
+    document.getElementById('btnDatLai').addEventListener('click', btnDatLai_Click);
+    document.getElementById('btnThemPhong').addEventListener('click', btnThemPhong_Click);
+    document.getElementById('btnSua').addEventListener('click', btnSua_Click);
+    document.getElementById('btnXoa').addEventListener('click', btnXoa_Click);
+    document.getElementById('btnLuuPhong').addEventListener('click', luuPhong);
+    document.getElementById('btnDongModalPhong').addEventListener('click', () => {
+      document.getElementById('modalPhong').classList.remove('hien');
+    });
+    window.addEventListener('DOMContentLoaded', hienThi);
+  </script>
+</body>
+</html>
