@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Hợp đồng thuê - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="ten-he-thong">Nhà trọ Bảy Hạnh</div>
+    <div class="thong-tin-phai">
+      <span id="lblNguoiDung">Chủ trọ</span>
+      <a class="btn-dang-xuat" href="/ui/MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </div>
+
+  <div class="khung-chinh">
+    <div class="sidebar">
+      <div class="tieu-de-menu">Menu chức năng</div>
+      <a class="menu-btn" href="/ui/MHDanhMucPhongTro.html">Danh mục phòng trọ</a>
+      <a class="menu-btn active" href="/ui/MHHopDongThue.html">Hợp đồng thuê</a>
+      <a class="menu-btn" href="/ui/MHBaoCaoDoanhThuCongNo.html">Doanh thu & Công nợ</a>
+    </div>
+
+    <div class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>Quản lý hợp đồng thuê</h1>
+      </div>
+
+      <div class="thanh-cong-cu">
+        <div class="nhom-loc">
+          <input id="txtTimKiem" type="text" placeholder="Tìm mã HĐ, khách, phòng...">
+          <select id="cbbTrangThai">
+            <option value="Tất cả">Tất cả</option>
+            <option value="Đang hiệu lực">Đang hiệu lực</option>
+            <option value="Sắp hết hạn">Sắp hết hạn</option>
+            <option value="Đã thanh lý">Đã thanh lý</option>
+          </select>
+          <button id="btnDatLai" onclick="btnDatLai_Click()">Đặt lại</button>
+        </div>
+        <div class="nhom-nut">
+          <button id="btnThemMoi" class="btn-primary" onclick="btnThemMoi_Click()">+ Tạo form mới</button>
+          <button id="btnLapHD" class="btn-success" onclick="btnLapHD_Click()">Lập hợp đồng</button>
+        </div>
+      </div>
+
+      <div class="khung-thanh-toan">
+        <div class="nhom-loc">
+          <input id="txtMaHD" type="text" placeholder="Mã HĐ (VD: HD001)">
+          <select id="cbbKhachThue">
+            <option value="KH001">KH001 - Nguyễn Văn Minh</option>
+          </select>
+          <select id="cbbPhong">
+            <option value="P102">P102 - Phòng 102</option>
+          </select>
+          <input id="txtTuNgay" type="date">
+          <input id="txtDenNgay" type="date">
+          <input id="txtGiaThue" type="number" placeholder="Giá thuê">
+          <input id="txtTienCoc" type="number" placeholder="Tiền cọc">
+        </div>
+        <div class="nhom-nut">
+          <button id="btnTaiPDF" class="btn-primary" onclick="btnTaiPDF_Click()">Tải PDF</button>
+          <button id="btnXemPDF" class="btn-primary" onclick="btnXemPDF_Click()">Xem PDF</button>
+          <button id="btnSua" class="btn-primary" onclick="chonDongSua()">Chọn sửa</button>
+          <button id="btnLuu" class="btn-success" onclick="btnLuu_Click()">Lưu</button>
+          <button id="btnHuy" onclick="btnDatLai_Click()">Hủy</button>
+          <button id="btnXoa" class="btn-danger" onclick="btnXoa_Click()">Xóa</button>
+          <button id="btnThanhLy" class="btn-danger" onclick="btnThanhLy_Click()">Thanh lý</button>
+        </div>
+      </div>
+
+      <div id="lblThongBao" class="hop-thong-bao info"></div>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã HĐ</th>
+              <th>Khách thuê</th>
+              <th>Phòng</th>
+              <th>Hiệu lực</th>
+              <th>Giá thuê</th>
+              <th>Tiền cọc</th>
+              <th>Trạng thái</th>
+              <th>Chọn</th>
+            </tr>
+          </thead>
+          <tbody id="dsHopDong"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let dsHopDong = [];
+    let hdDangSua = null;
+    let banKyPDF = '';
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      el.textContent = msg;
+      el.className = 'hop-thong-bao hien ' + loai;
+    }
+
+    function dinhDangTien(so) {
+      return Number(so || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function veBang() {
+      const tbody = document.getElementById('dsHopDong');
+      tbody.innerHTML = '';
+
+      for (let i = 0; i < dsHopDong.length; i++) {
+        const hd = dsHopDong[i];
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + hd.maHD + '</td>' +
+          '<td>' + (hd.hoTen || hd.maKhachThue) + '</td>' +
+          '<td>' + (hd.tenPhong || hd.maPhong) + '</td>' +
+          '<td>' + String(hd.ngayBatDau).slice(0, 10) + ' - ' + String(hd.ngayKetThuc).slice(0, 10) + '</td>' +
+          '<td>' + dinhDangTien(hd.giaThue) + '</td>' +
+          '<td>' + dinhDangTien(hd.tienCoc) + '</td>' +
+          '<td>' + hd.trangThai + '</td>' +
+          '<td><button onclick="chonHD(\'' + hd.maHD + '\')">Chọn</button></td>';
+        tbody.appendChild(tr);
+      }
+    }
+
+    function chonHD(maHD) {
+      const tim = dsHopDong.find(function (item) { return item.maHD === maHD; });
+      if (!tim) return;
+      hdDangSua = tim;
+      banKyPDF = tim.banKyPDF || '';
+      document.getElementById('txtMaHD').value = tim.maHD;
+      document.getElementById('txtMaHD').disabled = true;
+      document.getElementById('cbbKhachThue').value = tim.maKhachThue;
+      document.getElementById('cbbPhong').value = tim.maPhong;
+      document.getElementById('txtTuNgay').value = String(tim.ngayBatDau).slice(0, 10);
+      document.getElementById('txtDenNgay').value = String(tim.ngayKetThuc).slice(0, 10);
+      document.getElementById('txtGiaThue').value = tim.giaThue;
+      document.getElementById('txtTienCoc').value = tim.tienCoc;
+      thongBao('Đang chọn hợp đồng ' + tim.maHD);
+    }
+
+    function chonDongSua() {
+      if (!hdDangSua) {
+        thongBao('Vui lòng chọn một hợp đồng trong bảng trước.', 'err');
+        return;
+      }
+      thongBao('Đang sửa hợp đồng ' + hdDangSua.maHD + ', bấm Lưu để cập nhật.');
+    }
+
+    async function taiDanhSachPhongChoCombo() {
+      const res = await fetch('/api/phong');
+      const kq = await res.json();
+      if (!kq.ok) return;
+      const sel = document.getElementById('cbbPhong');
+      sel.innerHTML = '';
+      for (let i = 0; i < kq.data.length; i++) {
+        const p = kq.data[i];
+        const opt = document.createElement('option');
+        opt.value = p.maPhong;
+        opt.textContent = p.maPhong + ' - ' + p.tenPhong + ' (' + p.trangThai + ')';
+        sel.appendChild(opt);
+      }
+    }
+
+    async function hienThi() {
+      const tuKhoa = encodeURIComponent(document.getElementById('txtTimKiem').value.trim());
+      const trangThai = encodeURIComponent(document.getElementById('cbbTrangThai').value);
+      const res = await fetch('/api/hop-dong?tuKhoa=' + tuKhoa + '&trangThai=' + trangThai);
+      const kq = await res.json();
+      if (!kq.ok) {
+        thongBao(kq.error || 'Không tải được danh sách hợp đồng.', 'err');
+        return;
+      }
+      dsHopDong = kq.data || [];
+      veBang();
+    }
+
+    function btnThemMoi_Click() {
+      hdDangSua = null;
+      banKyPDF = '';
+      document.getElementById('txtMaHD').disabled = false;
+      document.getElementById('txtMaHD').value = '';
+      document.getElementById('txtTuNgay').value = '';
+      document.getElementById('txtDenNgay').value = '';
+      document.getElementById('txtGiaThue').value = '';
+      document.getElementById('txtTienCoc').value = '';
+      thongBao('Đã mở form lập hợp đồng mới.');
+    }
+
+    function btnDatLai_Click() {
+      document.getElementById('txtTimKiem').value = '';
+      document.getElementById('cbbTrangThai').value = 'Tất cả';
+      btnThemMoi_Click();
+      hienThi();
+    }
+
+    async function btnLapHD_Click() {
+      const body = {
+        maHD: document.getElementById('txtMaHD').value.trim(),
+        maKhachThue: document.getElementById('cbbKhachThue').value,
+        maPhong: document.getElementById('cbbPhong').value,
+        ngayBatDau: document.getElementById('txtTuNgay').value,
+        ngayKetThuc: document.getElementById('txtDenNgay').value,
+        giaThue: Number(document.getElementById('txtGiaThue').value),
+        tienCoc: Number(document.getElementById('txtTienCoc').value),
+        banKyPDF: banKyPDF
+      };
+      const res = await fetch('/api/hop-dong', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const kq = await res.json();
+      if (!kq.ok) {
+        thongBao(kq.error || 'Lập hợp đồng thất bại.', 'err');
+        return;
+      }
+      thongBao('Lập hợp đồng thành công.', 'ok');
+      btnDatLai_Click();
+    }
+
+    async function btnLuu_Click() {
+      if (!hdDangSua) {
+        thongBao('Vui lòng chọn hợp đồng cần lưu.', 'err');
+        return;
+      }
+      const body = {
+        ngayBatDau: document.getElementById('txtTuNgay').value,
+        ngayKetThuc: document.getElementById('txtDenNgay').value,
+        giaThue: Number(document.getElementById('txtGiaThue').value),
+        tienCoc: Number(document.getElementById('txtTienCoc').value),
+        banKyPDF: banKyPDF,
+        trangThai: hdDangSua.trangThai
+      };
+      const res = await fetch('/api/hop-dong/' + encodeURIComponent(hdDangSua.maHD), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const kq = await res.json();
+      if (!kq.ok) {
+        thongBao(kq.error || 'Lưu hợp đồng thất bại.', 'err');
+        return;
+      }
+      thongBao('Cập nhật hợp đồng thành công.', 'ok');
+      hienThi();
+    }
+
+    async function btnXoa_Click() {
+      if (!hdDangSua) {
+        thongBao('Vui lòng chọn hợp đồng cần xóa.', 'err');
+        return;
+      }
+      const res = await fetch('/api/hop-dong/' + encodeURIComponent(hdDangSua.maHD), {
+        method: 'DELETE'
+      });
+      const kq = await res.json();
+      if (!kq.ok) {
+        thongBao(kq.error || 'Xóa hợp đồng thất bại.', 'err');
+        return;
+      }
+      thongBao('Đã xóa hợp đồng.', 'ok');
+      btnDatLai_Click();
+    }
+
+    function btnTaiPDF_Click() {
+      const maHD = document.getElementById('txtMaHD').value.trim() || 'HOP_DONG';
+      banKyPDF = 'hop_dong_' + maHD + '.pdf';
+      thongBao('Đã gắn file PDF: ' + banKyPDF + ' (nhớ bấm Lưu).', 'ok');
+    }
+
+    function btnXemPDF_Click() {
+      if (!banKyPDF) {
+        thongBao('Hợp đồng chưa có bản ký PDF.', 'err');
+        return;
+      }
+      thongBao('Bản ký PDF: ' + banKyPDF);
+    }
+
+    async function btnThanhLy_Click() {
+      if (!hdDangSua) {
+        thongBao('Vui lòng chọn hợp đồng cần thanh lý.', 'err');
+        return;
+      }
+      const res = await fetch('/api/hop-dong/' + encodeURIComponent(hdDangSua.maHD) + '/thanh-ly', {
+        method: 'PATCH'
+      });
+      const kq = await res.json();
+      if (!kq.ok) {
+        thongBao(kq.error || 'Thanh lý thất bại.', 'err');
+        return;
+      }
+      thongBao('Đã thanh lý hợp đồng và chuyển phòng về Trống.', 'ok');
+      hienThi();
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      taiDanhSachPhongChoCombo();
+      hienThi();
+    });
+  </script>
+</body>
+</html>
