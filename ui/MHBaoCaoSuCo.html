@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo sự cố - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .khung-bao-su-co {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .khung-bao-su-co label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .khung-bao-su-co textarea {
+      width: 100%;
+      min-height: 78px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+    <div class="thong-tin-phai">
+      <span id="lblHeaderKhach">Khách thuê: KH001</span>
+      <a class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
+  <div class="khung-chinh">
+    <aside class="sidebar">
+      <div class="tieu-de-menu">MENU KHÁCH THUÊ</div>
+      <a class="menu-btn" href="MHThongTinCaNhan.html">Thông tin cá nhân</a>
+      <a class="menu-btn" href="MHPhongVaHopDong.html">Phòng &amp; Hợp đồng</a>
+      <a class="menu-btn active" href="MHBaoCaoSuCo.html">Báo cáo sự cố</a>
+      <a class="menu-btn" href="MHThanhToanHoaDon.html">Thanh toán hóa đơn</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>BÁO CÁO SỰ CỐ PHÒNG TRỌ</h1>
+      </div>
+
+      <section class="khung-bao-su-co">
+        <label for="txtMoTaSuCo">Mô tả hư hỏng / sự cố cần sửa chữa:</label>
+        <textarea id="txtMoTaSuCo" placeholder="VD: Bóng đèn nhà vệ sinh bị chớp tắt, vòi sen rỉ nước..."></textarea>
+        <button id="btnGuiSuCo" class="btn-primary" type="button">Gửi báo cáo sự cố</button>
+      </section>
+
+      <div id="lblThongBao" class="hop-thong-bao"></div>
+
+      <section class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã SC</th>
+              <th>Ngày báo</th>
+              <th>Phòng</th>
+              <th>Mô tả sự cố</th>
+              <th>Chi phí sửa chữa</th>
+              <th>Trạng thái xử lý</th>
+            </tr>
+          </thead>
+          <tbody id="dsSuCoKhach">
+            <tr>
+              <td colspan="6">Đang tải lịch sử báo cáo sự cố...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let maND = 'KH001';
+    let maPhongHienTai = 'P101';
+
+    function dinhDangTien(so) {
+      return Number(so || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      if (!msg) { el.textContent = ''; el.className = 'hop-thong-bao'; return; }
+      el.textContent = msg;
+      el.className = `hop-thong-bao hien ${loai}`;
+    }
+
+    function lopTrangThaiSC(tt) {
+      if (tt === 'Hoàn thành') return { o: 'o-trang-thai-ok', badge: 'badge-ok' };
+      if (tt === 'Đang xử lý') return { o: 'o-trang-thai-warn', badge: 'badge-warn' };
+      return { o: 'o-trang-thai-err', badge: 'badge-err' };
+    }
+
+    async function hienThi() {
+      const params = new URLSearchParams(window.location.search);
+      maND = params.get('maND') || localStorage.getItem('maND') || 'KH001';
+
+      try {
+        const resKT = await fetch(`/api/khach-thue/${encodeURIComponent(maND)}`);
+        const jKT = await resKT.json();
+        if (jKT.ok && jKT.data) {
+          maPhongHienTai = jKT.data.maPhong || 'P101';
+          document.getElementById('lblHeaderKhach').textContent =
+            `Khách thuê: ${jKT.data.hoTen} | ${maPhongHienTai}`;
+        }
+
+        const res = await fetch(`/api/su-co?maND=${encodeURIComponent(maND)}`);
+        const json = await res.json();
+        const ds = json.ok && Array.isArray(json.data) ? json.data : [];
+
+        const tbody = document.getElementById('dsSuCoKhach');
+        if (!ds.length) {
+          tbody.innerHTML = '<tr><td colspan="6">Bạn chưa gửi báo cáo sự cố nào.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = ds.map((sc) => {
+          const st = lopTrangThaiSC(sc.trangThai);
+          return `
+            <tr>
+              <td><strong>${sc.maSuCo}</strong></td>
+              <td>${sc.ngayBao}</td>
+              <td><strong>${sc.tenPhong || sc.maPhong}</strong></td>
+              <td class="can-trai">${sc.moTa}</td>
+              <td>${dinhDangTien(sc.chiPhiSuaChua)}</td>
+              <td class="${st.o}"><span class="${st.badge}">${sc.trangThai}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        thongBao('Không kết nối được tới máy chủ.', 'err');
+      }
+    }
+
+    async function btnGuiSuCo_Click() {
+      const moTa = document.getElementById('txtMoTaSuCo').value.trim();
+      if (!moTa) {
+        thongBao('Vui lòng nhập mô tả sự cố trước khi gửi.', 'err');
+        return;
+      }
+      const res = await fetch('/api/su-co', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moTa, maPhong: maPhongHienTai, maKhachThue: maND })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        thongBao(json.error || 'Gửi báo cáo sự cố thất bại.', 'err');
+        return;
+      }
+      document.getElementById('txtMoTaSuCo').value = '';
+      thongBao(`Đã gửi báo cáo sự cố ${json.data.maSuCo} tới chủ trọ!`, 'ok');
+      await hienThi();
+    }
+
+    document.getElementById('btnGuiSuCo').addEventListener('click', btnGuiSuCo_Click);
+    window.addEventListener('DOMContentLoaded', hienThi);
+  </script>
+</body>
+</html>

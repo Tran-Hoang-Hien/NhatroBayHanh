@@ -3,6 +3,7 @@
 -- Chuẩn tên bảng & cột camelCase tuyệt đối theo quy tắc nhóm
 -- =========================================================
 
+DROP TABLE IF EXISTS "SuCo" CASCADE;
 DROP TABLE IF EXISTS "ChiTietBaoCao" CASCADE;
 DROP TABLE IF EXISTS "BaoCao" CASCADE;
 DROP TABLE IF EXISTS "HoaDon" CASCADE;
@@ -100,6 +101,18 @@ CREATE TABLE "ChiTietBaoCao" (
   PRIMARY KEY ("maBaoCao", "maHoaDon")
 );
 
+-- 9. Bảng SuCo
+CREATE TABLE "SuCo" (
+  "maSuCo" VARCHAR(20) PRIMARY KEY,
+  "moTa" TEXT NOT NULL,
+  "ngayBao" DATE NOT NULL DEFAULT CURRENT_DATE,
+  "trangThai" VARCHAR(30) NOT NULL DEFAULT 'Chờ xử lý'
+    CHECK ("trangThai" IN ('Chờ xử lý', 'Đang xử lý', 'Hoàn thành')),
+  "chiPhiSuaChua" NUMERIC(14, 0) NOT NULL DEFAULT 0 CHECK ("chiPhiSuaChua" >= 0),
+  "maPhong" VARCHAR(20) NOT NULL REFERENCES "PhongTro"("maPhong"),
+  "maKhachThue" VARCHAR(20) NOT NULL REFERENCES "KhachThue"("maKhachThue")
+);
+
 -- =========================================================
 -- DỮ LIỆU MẪU NHÀ TRỌ BẢY HẠNH (25 PHÒNG)
 -- =========================================================
@@ -178,3 +191,8 @@ INSERT INTO "ChiTietBaoCao" ("maBaoCao", "maHoaDon", "ghiChu") VALUES
   ('BC2612', 'HDN261204', 'Chưa thanh toán'),
   ('BC2611', 'HDN261101', 'Còn nợ kỳ trước'),
   ('BC2610', 'HDN261001', 'Hoàn tất');
+
+INSERT INTO "SuCo" ("maSuCo", "moTa", "ngayBao", "trangThai", "chiPhiSuaChua", "maPhong", "maKhachThue") VALUES
+  ('SC001', 'Máy lạnh phòng 103 chảy nước và kém lạnh', '2026-12-20', 'Đang xử lý', 300000, 'P103', 'KH001'),
+  ('SC002', 'Vòi nước bồn rửa mặt bị rỉ nước nhẹ', '2026-12-22', 'Chờ xử lý', 0, 'P101', 'KH001'),
+  ('SC003', 'Bóng đèn hành lang tầng 2 bị cháy', '2026-12-10', 'Hoàn thành', 150000, 'P207', 'KH002');

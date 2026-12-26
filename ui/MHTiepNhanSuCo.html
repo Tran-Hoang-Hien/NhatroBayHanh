@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiếp nhận sự cố - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+    <div class="thong-tin-phai">
+      <span>Đang đăng nhập: Chủ trọ (Bảy Hạnh) | Tổng: 25 phòng</span>
+      <a class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
+  <div class="khung-chinh">
+    <aside class="sidebar">
+      <div class="tieu-de-menu">MENU CHỨC NĂNG</div>
+      <a class="menu-btn" href="MHDanhMucPhongTro.html">Danh mục phòng trọ</a>
+      <a class="menu-btn" href="MHKhachThue.html">Khách thuê</a>
+      <a class="menu-btn" href="MHHopDongThue.html">Hợp đồng thuê</a>
+      <a class="menu-btn" href="MHLapHoaDon.html">Lập hóa đơn</a>
+      <a class="menu-btn active" href="MHTiepNhanSuCo.html">Tiếp nhận sự cố</a>
+      <a class="menu-btn" href="MHBaoCaoDoanhThuCongNo.html">Doanh thu và Công nợ</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>TIẾP NHẬN VÀ XỬ LÝ SỰ CỐ</h1>
+        <div id="lblThongKeSuCo" class="thong-ke-nhanh">Chờ xử lý: 0 | Đang xử lý: 0 | Hoàn thành: 0</div>
+      </div>
+
+      <section class="thanh-cong-cu">
+        <div class="nhom-loc">
+          <label for="cbbLocTrangThaiSC">Trạng thái xử lý:</label>
+          <select id="cbbLocTrangThaiSC">
+            <option value="">Tất cả</option>
+            <option value="Chờ xử lý">Chờ xử lý</option>
+            <option value="Đang xử lý">Đang xử lý</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="lblThongBao" class="hop-thong-bao"></div>
+
+      <section class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã SC</th>
+              <th>Ngày báo</th>
+              <th>Phòng</th>
+              <th>Khách báo</th>
+              <th>Mô tả sự cố</th>
+              <th>Chi phí sửa chữa</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="dsSuCo">
+            <tr>
+              <td colspan="8">Đang tải danh sách sự cố...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal cập nhật xử lý sự cố -->
+  <div id="modalXuLy" class="modal-nen">
+    <div class="modal-hop">
+      <h3 id="tieuDeModalSC">Cập nhật xử lý sự cố</h3>
+      <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <label for="inpTrangThaiSC" style="display:block;font-weight:600;margin-bottom:4px;">Trạng thái xử lý</label>
+          <select id="inpTrangThaiSC" style="width:100%;">
+            <option value="Chờ xử lý">Chờ xử lý</option>
+            <option value="Đang xử lý">Đang xử lý</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+          </select>
+        </div>
+        <div>
+          <label for="inpChiPhiSC" style="display:block;font-weight:600;margin-bottom:4px;">Chi phí sửa chữa (VNĐ)</label>
+          <input id="inpChiPhiSC" type="number" min="0" step="10000" style="width:100%;" />
+        </div>
+      </div>
+      <div class="chan-modal">
+        <button id="btnDongModalSC" class="btn-danger" type="button">Đóng</button>
+        <button id="btnLuuXuLySC" class="btn-primary" type="button">Lưu xử lý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let dsSuCo = [];
+    let suCoDangSua = null;
+
+    function dinhDangTien(so) {
+      return Number(so || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      if (!msg) {
+        el.textContent = '';
+        el.className = 'hop-thong-bao';
+        return;
+      }
+      el.textContent = msg;
+      el.className = `hop-thong-bao hien ${loai}`;
+    }
+
+    function lopTrangThaiSC(tt) {
+      if (tt === 'Hoàn thành') return { o: 'o-trang-thai-ok', badge: 'badge-ok' };
+      if (tt === 'Đang xử lý') return { o: 'o-trang-thai-warn', badge: 'badge-warn' };
+      return { o: 'o-trang-thai-err', badge: 'badge-err' };
+    }
+
+    async function hienThi() {
+      const tt = document.getElementById('cbbLocTrangThaiSC').value;
+      const qs = tt ? `?trangThai=${encodeURIComponent(tt)}` : '';
+      try {
+        const res = await fetch(`/api/su-co${qs}`);
+        const json = await res.json();
+        if (!json.ok) {
+          thongBao(json.error || 'Không thể tải danh sách sự cố.', 'err');
+          return;
+        }
+        dsSuCo = Array.isArray(json.data) ? json.data : [];
+
+        const cho = dsSuCo.filter((x) => x.trangThai === 'Chờ xử lý').length;
+        const dang = dsSuCo.filter((x) => x.trangThai === 'Đang xử lý').length;
+        const xong = dsSuCo.filter((x) => x.trangThai === 'Hoàn thành').length;
+        document.getElementById('lblThongKeSuCo').textContent =
+          `Chờ xử lý: ${cho} | Đang xử lý: ${dang} | Hoàn thành: ${xong}`;
+
+        const tbody = document.getElementById('dsSuCo');
+        if (!dsSuCo.length) {
+          tbody.innerHTML = '<tr><td colspan="8">Không có sự cố nào.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = dsSuCo.map((sc) => {
+          const st = lopTrangThaiSC(sc.trangThai);
+          return `
+            <tr>
+              <td><strong>${sc.maSuCo}</strong></td>
+              <td>${sc.ngayBao}</td>
+              <td><strong>${sc.tenPhong || sc.maPhong}</strong></td>
+              <td class="can-trai">${sc.hoTen || sc.maKhachThue}</td>
+              <td class="can-trai">${sc.moTa}</td>
+              <td><strong>${dinhDangTien(sc.chiPhiSuaChua)}</strong></td>
+              <td class="${st.o}"><span class="${st.badge}">${sc.trangThai}</span></td>
+              <td>
+                <button type="button" class="btn-primary nut-xuly" data-ma="${sc.maSuCo}">Cập nhật</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.nut-xuly').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ma = btn.getAttribute('data-ma');
+            suCoDangSua = dsSuCo.find((x) => x.maSuCo === ma) || null;
+            if (!suCoDangSua) return;
+            document.getElementById('tieuDeModalSC').textContent = `Cập nhật sự cố ${suCoDangSua.maSuCo} (${suCoDangSua.tenPhong || suCoDangSua.maPhong})`;
+            document.getElementById('inpTrangThaiSC').value = suCoDangSua.trangThai;
+            document.getElementById('inpChiPhiSC').value = suCoDangSua.chiPhiSuaChua;
+            document.getElementById('modalXuLy').classList.add('hien');
+          });
+        });
+      } catch (err) {
+        thongBao('Không kết nối được tới máy chủ.', 'err');
+      }
+    }
+
+    async function luuXuLy() {
+      if (!suCoDangSua) return;
+      const body = {
+        trangThai: document.getElementById('inpTrangThaiSC').value,
+        chiPhiSuaChua: Number(document.getElementById('inpChiPhiSC').value || 0)
+      };
+      const res = await fetch(`/api/su-co/${encodeURIComponent(suCoDangSua.maSuCo)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        thongBao(json.error || 'Cập nhật thất bại.', 'err');
+        return;
+      }
+      document.getElementById('modalXuLy').classList.remove('hien');
+      thongBao(`Đã cập nhật sự cố ${suCoDangSua.maSuCo} → ${body.trangThai}.`, 'ok');
+      suCoDangSua = null;
+      await hienThi();
+    }
+
+    document.getElementById('cbbLocTrangThaiSC').addEventListener('change', hienThi);
+    document.getElementById('btnLuuXuLySC').addEventListener('click', luuXuLy);
+    document.getElementById('btnDongModalSC').addEventListener('click', () => {
+      document.getElementById('modalXuLy').classList.remove('hien');
+    });
+    window.addEventListener('DOMContentLoaded', hienThi);
+  </script>
+</body>
+</html>

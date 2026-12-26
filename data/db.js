@@ -78,8 +78,24 @@ const demoState = {
     { maBaoCao: 'BC2612', kyBaoCao: '2026-12', chiPhiSuaSuCo: 450000 },
     { maBaoCao: 'BC2611', kyBaoCao: '2026-11', chiPhiSuaSuCo: 200000 },
     { maBaoCao: 'BC2610', kyBaoCao: '2026-10', chiPhiSuaSuCo: 150000 }
+  ],
+  suCos: [
+    { maSuCo: 'SC001', moTa: 'Máy lạnh phòng 103 chảy nước và kém lạnh', ngayBao: '2026-12-20', trangThai: 'Đang xử lý', chiPhiSuaChua: 300000, maPhong: 'P103', maKhachThue: 'KH001' },
+    { maSuCo: 'SC002', moTa: 'Vòi nước bồn rửa mặt bị rỉ nước nhẹ', ngayBao: '2026-12-22', trangThai: 'Chờ xử lý', chiPhiSuaChua: 0, maPhong: 'P101', maKhachThue: 'KH001' },
+    { maSuCo: 'SC003', moTa: 'Bóng đèn hành lang tầng 2 bị cháy', ngayBao: '2026-12-10', trangThai: 'Hoàn thành', chiPhiSuaChua: 150000, maPhong: 'P207', maKhachThue: 'KH002' }
   ]
 };
+
+function boSungSuCo(sc) {
+  const p = demoState.phongs.find((x) => x.maPhong === sc.maPhong) || {};
+  const kt = demoState.khachThues.find((x) => x.maKhachThue === sc.maKhachThue) || {};
+  return {
+    ...sc,
+    tenPhong: p.tenPhong || sc.maPhong,
+    maND: kt.maND || sc.maKhachThue,
+    hoTen: kt.hoTen || sc.maKhachThue
+  };
+}
 
 function boSungHD(hd) {
   const p = demoState.phongs.find((x) => x.maPhong === hd.maPhong) || {};
@@ -108,11 +124,72 @@ function chaySQLDemo(sql, params = []) {
   if (s.includes('FROM "NguoiDung" nd') && s.includes('nd."matKhau" = $2')) {
     return demoState.users.filter((u) => u.maND === params[0] && u.matKhau === params[1] && (!params[2] || u.vaiTro === params[2]));
   }
+  if (s.startsWith('INSERT INTO "NguoiDung"')) {
+    const u = { maND: params[0], matKhau: params[1], hoTen: params[2], soDienThoai: params[3], vaiTro: params[4], maPhong: null };
+    demoState.users.push(u);
+    return [u];
+  }
+  if (s.startsWith('UPDATE "NguoiDung"')) {
+    const u = demoState.users.find((x) => x.maND === params[0]);
+    if (u) {
+      u.hoTen = params[1];
+      u.soDienThoai = params[2];
+    }
+    const kt = demoState.khachThues.find((x) => x.maND === params[0]);
+    if (kt) {
+      kt.hoTen = params[1];
+      kt.soDienThoai = params[2];
+    }
+    return u ? [u] : [];
+  }
+  if (s.startsWith('INSERT INTO "KhachThue"')) {
+    const u = demoState.users.find((x) => x.maND === params[1]) || {};
+    const kt = {
+      maKhachThue: params[0], maND: params[1], hoTen: u.hoTen || '', soDienThoai: u.soDienThoai || '',
+      soCCCD: params[2], ngaySinh: params[3], diaChi: params[4], soNguoiOCung: Number(params[5] || 0), maPhong: null
+    };
+    demoState.khachThues.push(kt);
+    return [kt];
+  }
+  if (s.startsWith('UPDATE "KhachThue"')) {
+    const kt = demoState.khachThues.find((x) => x.maND === params[0] || x.maKhachThue === params[0]);
+    if (!kt) return [];
+    Object.assign(kt, { soCCCD: params[1], ngaySinh: params[2], diaChi: params[3], soNguoiOCung: Number(params[4] || 0) });
+    return [kt];
+  }
   if (s.includes('FROM "KhachThue" kt') && s.includes('WHERE kt."maND" = $1')) {
     return demoState.khachThues.filter((k) => k.maND === params[0] || k.maKhachThue === params[0]);
   }
   if (s.includes('FROM "KhachThue" kt')) {
     return demoState.khachThues;
+  }
+
+  if (s.startsWith('INSERT INTO "SuCo"')) {
+    const sc = { maSuCo: params[0], moTa: params[1], ngayBao: params[2], trangThai: params[3], chiPhiSuaChua: Number(params[4] || 0), maPhong: params[5], maKhachThue: params[6] };
+    demoState.suCos.unshift(sc);
+    return [boSungSuCo(sc)];
+  }
+  if (s.startsWith('UPDATE "SuCo"')) {
+    const sc = demoState.suCos.find((x) => x.maSuCo === params[0]);
+    if (!sc) return [];
+    Object.assign(sc, { moTa: params[1], trangThai: params[2], chiPhiSuaChua: Number(params[3] || 0) });
+    return [boSungSuCo(sc)];
+  }
+  if (s.includes('FROM "SuCo" sc') && s.includes('WHERE sc."maSuCo" = $1')) {
+    return demoState.suCos.filter((x) => x.maSuCo === params[0]).map(boSungSuCo);
+  }
+  if (s.includes('FROM "SuCo" sc')) {
+    let list = demoState.suCos.map(boSungSuCo);
+    for (const p of params) {
+      if (['Chờ xử lý', 'Đang xử lý', 'Hoàn thành'].includes(p)) {
+        list = list.filter((x) => x.trangThai === p);
+      } else if (typeof p === 'string' && p.startsWith('P')) {
+        list = list.filter((x) => x.maPhong === p);
+      } else if (typeof p === 'string' && p) {
+        list = list.filter((x) => x.maND === p || x.maKhachThue === p);
+      }
+    }
+    return list;
   }
 
   if (s.startsWith('INSERT INTO "PhongTro"')) {

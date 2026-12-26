@@ -87,6 +87,30 @@ class KhachThueDB {
     const rows = await chaySQL(sql, []);
     return rows.map(chuanHoaKhachThue);
   }
+
+  static async themKhachThue(kt) {
+    await chaySQL(
+      `INSERT INTO "NguoiDung" ("maND", "matKhau", "hoTen", "soDienThoai", "vaiTro") VALUES ($1, $2, $3, $4, $5)`,
+      [kt.maND, kt.matKhau || '123456', kt.hoTen, kt.soDienThoai || '', 'Khách thuê']
+    );
+    await chaySQL(
+      `INSERT INTO "KhachThue" ("maKhachThue", "maND", "soCCCD", "ngaySinh", "diaChi", "soNguoiOCung") VALUES ($1, $2, $3, $4, $5, $6)`,
+      [kt.maKhachThue || kt.maND, kt.maND, kt.soCCCD || '', kt.ngaySinh || null, kt.diaChi || '', Number(kt.soNguoiOCung || 0)]
+    );
+    return await KhachThueDB.docKhachThue(kt.maND);
+  }
+
+  static async capNhatKhachThue(kt) {
+    await chaySQL(
+      `UPDATE "NguoiDung" SET "hoTen" = $2, "soDienThoai" = $3 WHERE "maND" = $1`,
+      [kt.maND, kt.hoTen, kt.soDienThoai || '']
+    );
+    await chaySQL(
+      `UPDATE "KhachThue" SET "soCCCD" = $2, "ngaySinh" = $3, "diaChi" = $4, "soNguoiOCung" = $5 WHERE "maND" = $1`,
+      [kt.maND, kt.soCCCD || '', kt.ngaySinh || null, kt.diaChi || '', Number(kt.soNguoiOCung || 0)]
+    );
+    return await KhachThueDB.docKhachThue(kt.maND);
+  }
 }
 
 module.exports = KhachThueDB;

@@ -7,6 +7,7 @@ const ChuTro = require('./business/ChuTro');
 const HopDongThue = require('./business/HopDongThue');
 const HoaDon = require('./business/HoaDon');
 const BaoCao = require('./business/BaoCao');
+const SuCo = require('./business/SuCo');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -34,6 +35,16 @@ app.get('/api/khach-thue', async (req, res) => {
 app.get('/api/khach-thue/:maND', async (req, res) => {
   const kq = await KhachThue.layThongTinKhach(req.params.maND);
   res.status(kq.ok ? 200 : 404).json(kq);
+});
+
+app.post('/api/khach-thue', async (req, res) => {
+  const kq = await KhachThue.themKhachThue(req.body);
+  res.status(kq.ok ? 201 : 400).json(kq);
+});
+
+app.put('/api/khach-thue/:maND', async (req, res) => {
+  const kq = await KhachThue.capNhatThongTin(req.params.maND, req.body);
+  res.status(kq.ok ? 200 : 400).json(kq);
 });
 
 // 2-5. Phòng trọ
@@ -100,6 +111,33 @@ app.post('/api/hoa-don', async (req, res) => {
 app.patch('/api/hoa-don/:maHoaDon/thanh-toan', async (req, res) => {
   const { hinhThucTT } = req.body || {};
   const kq = await HoaDon.thanhToan(req.params.maHoaDon, hinhThucTT);
+  res.status(kq.ok ? 200 : 400).json(kq);
+});
+
+app.put('/api/hoa-don/:maHoaDon', async (req, res) => {
+  const kq = await HoaDon.capNhatHoaDon(req.params.maHoaDon, req.body);
+  res.status(kq.ok ? 200 : 400).json(kq);
+});
+
+app.delete('/api/hoa-don/:maHoaDon', async (req, res) => {
+  const kq = await HoaDon.xoaHoaDon(req.params.maHoaDon);
+  res.status(kq.ok ? 200 : 400).json(kq);
+});
+
+// Sự cố (Khách thuê báo hỏng & Chủ trọ tiếp nhận xử lý)
+app.get('/api/su-co', async (req, res) => {
+  const { trangThai, maND, maPhong } = req.query;
+  const kq = await SuCo.layDanhSach({ trangThai, maND, maPhong });
+  res.status(kq.ok ? 200 : 500).json(kq);
+});
+
+app.post('/api/su-co', async (req, res) => {
+  const kq = await SuCo.baoCaoSuCo(req.body);
+  res.status(kq.ok ? 201 : 400).json(kq);
+});
+
+app.patch('/api/su-co/:maSuCo', async (req, res) => {
+  const kq = await SuCo.capNhatXuLy(req.params.maSuCo, req.body);
   res.status(kq.ok ? 200 : 400).json(kq);
 });
 

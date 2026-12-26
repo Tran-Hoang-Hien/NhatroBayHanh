@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lập hóa đơn tháng - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .khung-form-hd {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .luoi-form-hd {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .luoi-form-hd label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .luoi-form-hd input,
+    .luoi-form-hd select {
+      width: 100%;
+    }
+    .thanh-tam-tinh {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+    <div class="thong-tin-phai">
+      <span>Đang đăng nhập: Chủ trọ (Bảy Hạnh) | Tổng: 25 phòng</span>
+      <a class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
+  <div class="khung-chinh">
+    <aside class="sidebar">
+      <div class="tieu-de-menu">MENU CHỨC NĂNG</div>
+      <a class="menu-btn" href="MHDanhMucPhongTro.html">Danh mục phòng trọ</a>
+      <a class="menu-btn" href="MHKhachThue.html">Khách thuê</a>
+      <a class="menu-btn" href="MHHopDongThue.html">Hợp đồng thuê</a>
+      <a class="menu-btn active" href="MHLapHoaDon.html">Lập hóa đơn</a>
+      <a class="menu-btn" href="MHTiepNhanSuCo.html">Tiếp nhận sự cố</a>
+      <a class="menu-btn" href="MHBaoCaoDoanhThuCongNo.html">Doanh thu và Công nợ</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>LẬP HÓA ĐƠN HÀNG THÁNG</h1>
+        <div class="thong-ke-nhanh">Đơn giá: Điện 3.500 đ/kWh | Nước 15.000 đ/m³</div>
+      </div>
+
+      <section class="khung-form-hd">
+        <div class="luoi-form-hd">
+          <div>
+            <label for="cbbHopDong">Hợp đồng / Phòng</label>
+            <select id="cbbHopDong"></select>
+          </div>
+          <div>
+            <label for="txtKyHoaDon">Kỳ hóa đơn (YYYY-MM)</label>
+            <input id="txtKyHoaDon" type="text" value="2026-12" placeholder="VD: 2026-12" />
+          </div>
+          <div>
+            <label for="txtDienCu">Điện cũ (kWh)</label>
+            <input id="txtDienCu" type="number" min="0" value="1020" />
+          </div>
+          <div>
+            <label for="txtDienMoi">Điện mới (kWh)</label>
+            <input id="txtDienMoi" type="number" min="0" value="1060" />
+          </div>
+          <div>
+            <label for="txtNuocCu">Nước cũ (m³)</label>
+            <input id="txtNuocCu" type="number" min="0" value="128" />
+          </div>
+          <div>
+            <label for="txtNuocMoi">Nước mới (m³)</label>
+            <input id="txtNuocMoi" type="number" min="0" value="134" />
+          </div>
+          <div>
+            <label for="txtPhiDichVu">Phí dịch vụ (VNĐ)</label>
+            <input id="txtPhiDichVu" type="number" min="0" step="10000" value="100000" />
+          </div>
+          <div>
+            <label for="txtKhoanKhac">Khoản khác (VNĐ)</label>
+            <input id="txtKhoanKhac" type="number" min="0" step="10000" value="0" />
+          </div>
+        </div>
+
+        <div class="thanh-tam-tinh">
+          <div>
+            <strong>Tổng hóa đơn dự kiến:</strong>
+            <span id="lblTamTinh" style="font-size: 16px; font-weight: 700; color: #0f3a8d; margin-left: 6px;">0 đ</span>
+          </div>
+          <div class="nhom-nut">
+            <button id="btnLapHoaDon" class="btn-primary" type="button">+ Lập hóa đơn</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="lblThongBao" class="hop-thong-bao"></div>
+
+      <section class="thanh-cong-cu">
+        <div class="nhom-loc">
+          <label for="cbbLocKy">Lọc theo kỳ:</label>
+          <select id="cbbLocKy">
+            <option value="">Tất cả các kỳ</option>
+            <option value="2026-12" selected>Tháng 12/2026 (2026-12)</option>
+            <option value="2026-11">Tháng 11/2026 (2026-11)</option>
+            <option value="2026-10">Tháng 10/2026 (2026-10)</option>
+          </select>
+          <select id="cbbLocTrangThai">
+            <option value="">Trạng thái: Tất cả</option>
+            <option value="Chưa thanh toán">Chưa thanh toán</option>
+            <option value="Còn nợ">Còn nợ</option>
+            <option value="Đã thanh toán">Đã thanh toán</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã HĐN</th>
+              <th>Kỳ</th>
+              <th>Phòng</th>
+              <th>Khách thuê</th>
+              <th>Điện</th>
+              <th>Nước</th>
+              <th>Dịch vụ</th>
+              <th>Tổng hóa đơn</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="dsHoaDonChuTro">
+            <tr>
+              <td colspan="10">Đang tải danh sách hóa đơn...</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let dsHopDongHieuLuc = [];
+    let dsHoaDon = [];
+
+    function dinhDangTien(so) {
+      return Number(so || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      if (!msg) {
+        el.textContent = '';
+        el.className = 'hop-thong-bao';
+        return;
+      }
+      el.textContent = msg;
+      el.className = `hop-thong-bao hien ${loai}`;
+    }
+
+    function tinhTamTinh() {
+      const maHD = document.getElementById('cbbHopDong').value;
+      const hd = dsHopDongHieuLuc.find((x) => x.maHD === maHD);
+      const giaPhong = hd ? Number(hd.giaThue || 0) : 0;
+      const dienCu = Number(document.getElementById('txtDienCu').value || 0);
+      const dienMoi = Number(document.getElementById('txtDienMoi').value || 0);
+      const nuocCu = Number(document.getElementById('txtNuocCu').value || 0);
+      const nuocMoi = Number(document.getElementById('txtNuocMoi').value || 0);
+      const phiDV = Number(document.getElementById('txtPhiDichVu').value || 0);
+      const khac = Number(document.getElementById('txtKhoanKhac').value || 0);
+
+      const tienDien = Math.max(0, dienMoi - dienCu) * 3500;
+      const tienNuoc = Math.max(0, nuocMoi - nuocCu) * 15000;
+      const tong = giaPhong + tienDien + tienNuoc + phiDV + khac;
+      document.getElementById('lblTamTinh').textContent = dinhDangTien(tong);
+    }
+
+    async function napHopDong() {
+      const res = await fetch('/api/hop-dong');
+      const json = await res.json();
+      const all = json.ok && Array.isArray(json.data) ? json.data : [];
+      dsHopDongHieuLuc = all.filter((x) => x.trangThai !== 'Đã thanh lý');
+      const cbb = document.getElementById('cbbHopDong');
+      cbb.innerHTML = dsHopDongHieuLuc.map((h) =>
+        `<option value="${h.maHD}">${h.maHD} - ${h.tenPhong || h.maPhong} (${h.hoTen || h.maKhachThue}) - ${dinhDangTien(h.giaThue)}</option>`
+      ).join('');
+      tinhTamTinh();
+    }
+
+    function lopTrangThai(tt) {
+      if (tt === 'Đã thanh toán') return { o: 'o-trang-thai-ok', badge: 'badge-ok' };
+      if (tt === 'Còn nợ') return { o: 'o-trang-thai-err', badge: 'badge-err' };
+      return { o: 'o-trang-thai-warn', badge: 'badge-warn' };
+    }
+
+    async function taiDanhSachHoaDon() {
+      const ky = document.getElementById('cbbLocKy').value;
+      const tt = document.getElementById('cbbLocTrangThai').value;
+      const qs = new URLSearchParams();
+      if (ky) qs.set('kyHoaDon', ky);
+      if (tt) qs.set('trangThai', tt);
+
+      const res = await fetch(`/api/hoa-don${qs.toString() ? '?' + qs.toString() : ''}`);
+      const json = await res.json();
+      dsHoaDon = json.ok && Array.isArray(json.data) ? json.data : [];
+
+      const tbody = document.getElementById('dsHoaDonChuTro');
+      if (!dsHoaDon.length) {
+        tbody.innerHTML = '<tr><td colspan="10">Chưa có hóa đơn nào phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = dsHoaDon.map((h) => {
+        const st = lopTrangThai(h.trangThai);
+        const daTT = h.trangThai === 'Đã thanh toán';
+        return `
+          <tr>
+            <td><strong>${h.maHoaDon}</strong></td>
+            <td>${h.kyHoaDon}</td>
+            <td><strong>${h.tenPhong || h.maPhong || '—'}</strong></td>
+            <td class="can-trai">${h.hoTen || h.maKhachThue || '—'}</td>
+            <td><span class="chi-so-chinh">${h.dienMoi}</span><span class="chi-so-cu">Cũ: ${h.dienCu}</span></td>
+            <td><span class="chi-so-chinh">${h.nuocMoi}</span><span class="chi-so-cu">Cũ: ${h.nuocCu}</span></td>
+            <td>${dinhDangTien(h.phiDichVu)}</td>
+            <td><strong>${dinhDangTien(h.tongHoaDon)}</strong></td>
+            <td class="${st.o}"><span class="${st.badge}">${h.trangThai}</span></td>
+            <td>
+              <div class="nhom-nut">
+                ${daTT ? '' : `<button type="button" class="btn-success nut-thu" data-ma="${h.maHoaDon}">Đã thu</button>`}
+                <button type="button" class="btn-danger nut-xoa" data-ma="${h.maHoaDon}">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.nut-thu').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const ma = btn.getAttribute('data-ma');
+          const r = await fetch(`/api/hoa-don/${encodeURIComponent(ma)}/thanh-toan`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ hinhThucTT: 'Tiền mặt' })
+          });
+          const j = await r.json();
+          if (j.ok) {
+            thongBao(`Đã xác nhận thu tiền mặt cho hóa đơn ${ma}.`, 'ok');
+            await taiDanhSachHoaDon();
+          } else {
+            thongBao(j.error || 'Lỗi xác nhận thanh toán.', 'err');
+          }
+        });
+      });
+
+      tbody.querySelectorAll('.nut-xoa').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const ma = btn.getAttribute('data-ma');
+          if (!confirm(`Xác nhận xóa hóa đơn ${ma}?`)) return;
+          const r = await fetch(`/api/hoa-don/${encodeURIComponent(ma)}`, { method: 'DELETE' });
+          const j = await r.json();
+          if (j.ok) {
+            thongBao(`Đã xóa hóa đơn ${ma}.`, 'ok');
+            await taiDanhSachHoaDon();
+          } else {
+            thongBao(j.error || 'Không thể xóa hóa đơn.', 'err');
+          }
+        });
+      });
+    }
+
+    async function btnLapHoaDon_Click() {
+      const maHD = document.getElementById('cbbHopDong').value;
+      const kyHoaDon = document.getElementById('txtKyHoaDon').value.trim();
+      const maHoaDon = 'HDN' + String(Date.now()).slice(-6);
+
+      const body = {
+        maHoaDon,
+        kyHoaDon,
+        dienCu: Number(document.getElementById('txtDienCu').value),
+        dienMoi: Number(document.getElementById('txtDienMoi').value),
+        nuocCu: Number(document.getElementById('txtNuocCu').value),
+        nuocMoi: Number(document.getElementById('txtNuocMoi').value),
+        phiDichVu: Number(document.getElementById('txtPhiDichVu').value),
+        khoanKhac: Number(document.getElementById('txtKhoanKhac').value),
+        maHD
+      };
+
+      try {
+        const res = await fetch('/api/hoa-don', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          thongBao(json.error || 'Lập hóa đơn thất bại.', 'err');
+          return;
+        }
+        thongBao(`Đã lập hóa đơn ${maHoaDon} (Tổng: ${dinhDangTien(json.data.tongHoaDon)}) thành công!`, 'ok');
+        await taiDanhSachHoaDon();
+      } catch (err) {
+        thongBao('Lỗi kết nối tới máy chủ.', 'err');
+      }
+    }
+
+    async function hienThi() {
+      await napHopDong();
+      await taiDanhSachHoaDon();
+    }
+
+    ['cbbHopDong', 'txtDienCu', 'txtDienMoi', 'txtNuocCu', 'txtNuocMoi', 'txtPhiDichVu', 'txtKhoanKhac']
+      .forEach((id) => document.getElementById(id).addEventListener('input', tinhTamTinh));
+    document.getElementById('cbbHopDong').addEventListener('change', tinhTamTinh);
+    document.getElementById('btnLapHoaDon').addEventListener('click', btnLapHoaDon_Click);
+    document.getElementById('cbbLocKy').addEventListener('change', taiDanhSachHoaDon);
+    document.getElementById('cbbLocTrangThai').addEventListener('change', taiDanhSachHoaDon);
+    window.addEventListener('DOMContentLoaded', hienThi);
+  </script>
+</body>
+</html>

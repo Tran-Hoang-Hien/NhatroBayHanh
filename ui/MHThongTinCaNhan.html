@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thông tin cá nhân - Nhà trọ Bảy Hạnh</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .the-form-cn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      padding: 20px 24px;
+      max-width: 780px;
+    }
+    .luoi-cn {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .luoi-cn label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .luoi-cn input,
+    .luoi-cn select {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="ten-he-thong">NHÀ TRỌ BẢY HẠNH</div>
+    <div class="thong-tin-phai">
+      <span id="lblHeaderKhach">Khách thuê: KH001</span>
+      <a id="btnDangXuat" class="btn-dang-xuat" href="MHDangNhap.html">Đăng xuất</a>
+    </div>
+  </header>
+
+  <div class="khung-chinh">
+    <aside class="sidebar">
+      <div class="tieu-de-menu">MENU KHÁCH THUÊ</div>
+      <a class="menu-btn active" href="MHThongTinCaNhan.html">Thông tin cá nhân</a>
+      <a class="menu-btn" href="MHPhongVaHopDong.html">Phòng &amp; Hợp đồng</a>
+      <a class="menu-btn" href="MHBaoCaoSuCo.html">Báo cáo sự cố</a>
+      <a class="menu-btn" href="MHThanhToanHoaDon.html">Thanh toán hóa đơn</a>
+    </aside>
+
+    <main class="noi-dung">
+      <div class="tieu-de-trang">
+        <h1>CẬP NHẬT THÔNG TIN CÁ NHÂN</h1>
+      </div>
+
+      <section class="the-form-cn">
+        <div class="luoi-cn">
+          <div>
+            <label for="txtHoTen">Họ và tên</label>
+            <input id="txtHoTen" type="text" />
+          </div>
+          <div>
+            <label for="txtNgaySinh">Ngày sinh</label>
+            <input id="txtNgaySinh" type="date" />
+          </div>
+          <div>
+            <label for="txtCCCD">Số CCCD</label>
+            <input id="txtCCCD" type="text" />
+          </div>
+          <div>
+            <label for="txtSDT">Số điện thoại</label>
+            <input id="txtSDT" type="text" />
+          </div>
+          <div>
+            <label for="txtDiaChi">Địa chỉ thường trú</label>
+            <input id="txtDiaChi" type="text" />
+          </div>
+          <div>
+            <label for="cbbSoNguoiOCung">Số người ở cùng</label>
+            <select id="cbbSoNguoiOCung">
+              <option value="0">0 người</option>
+              <option value="1">1 người</option>
+              <option value="2">2 người</option>
+              <option value="3">3 người</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="nhom-nut">
+          <button id="btnLuuCapNhat" class="btn-primary" type="button">Lưu cập nhật</button>
+          <button id="btnDatLai" type="button" style="padding: 6px 14px; border: 1px solid #94a3b8; background: #e2e8f0; border-radius: 3px; cursor: pointer; font-weight: 600;">Đặt lại</button>
+        </div>
+
+        <div id="lblThongBao" class="hop-thong-bao"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let duLieuGoc = null;
+    let maND = 'KH001';
+
+    function thongBao(msg, loai = 'info') {
+      const el = document.getElementById('lblThongBao');
+      if (!msg) { el.textContent = ''; el.className = 'hop-thong-bao'; return; }
+      el.textContent = msg;
+      el.className = `hop-thong-bao hien ${loai}`;
+    }
+
+    function doDuLieu(kt) {
+      if (!kt) return;
+      document.getElementById('lblHeaderKhach').textContent =
+        kt.maPhong ? `Khách thuê: ${kt.hoTen} | ${kt.maPhong}` : `Khách thuê: ${kt.hoTen}`;
+      document.getElementById('txtHoTen').value = kt.hoTen || '';
+      document.getElementById('txtNgaySinh').value = kt.ngaySinh ? String(kt.ngaySinh).slice(0, 10) : '';
+      document.getElementById('txtCCCD').value = kt.soCCCD || '';
+      document.getElementById('txtSDT').value = kt.soDienThoai || '';
+      document.getElementById('txtDiaChi').value = kt.diaChi || '';
+      document.getElementById('cbbSoNguoiOCung').value = String(kt.soNguoiOCung ?? 0);
+    }
+
+    async function hienThi() {
+      const params = new URLSearchParams(window.location.search);
+      maND = params.get('maND') || localStorage.getItem('maND') || 'KH001';
+      try {
+        const res = await fetch(`/api/khach-thue/${encodeURIComponent(maND)}`);
+        const json = await res.json();
+        if (!json.ok || !json.data) {
+          thongBao(json.error || 'Không tải được thông tin cá nhân.', 'err');
+          return;
+        }
+        duLieuGoc = json.data;
+        doDuLieu(duLieuGoc);
+      } catch (err) {
+        thongBao('Không kết nối được tới máy chủ.', 'err');
+      }
+    }
+
+    async function btnLuuCapNhat_Click() {
+      const body = {
+        hoTen: document.getElementById('txtHoTen').value.trim(),
+        ngaySinh: document.getElementById('txtNgaySinh').value || null,
+        soCCCD: document.getElementById('txtCCCD').value.trim(),
+        soDienThoai: document.getElementById('txtSDT').value.trim(),
+        diaChi: document.getElementById('txtDiaChi').value.trim(),
+        soNguoiOCung: Number(document.getElementById('cbbSoNguoiOCung').value || 0)
+      };
+      const res = await fetch(`/api/khach-thue/${encodeURIComponent(maND)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        thongBao(json.error || 'Cập nhật thất bại.', 'err');
+        return;
+      }
+      duLieuGoc = json.data;
+      doDuLieu(duLieuGoc);
+      thongBao('Cập nhật thông tin cá nhân thành công!', 'ok');
+    }
+
+    function btnDatLai_Click() {
+      doDuLieu(duLieuGoc);
+      thongBao('Đã đặt lại dữ liệu ban đầu.', 'info');
+    }
+
+    document.getElementById('btnLuuCapNhat').addEventListener('click', btnLuuCapNhat_Click);
+    document.getElementById('btnDatLai').addEventListener('click', btnDatLai_Click);
+    window.addEventListener('DOMContentLoaded', hienThi);
+  </script>
+</body>
+</html>
