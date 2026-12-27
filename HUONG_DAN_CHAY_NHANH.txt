@@ -1,0 +1,17 @@
+HUONG DAN CHAY NHANH - HE THONG QUAN LY NHA TRO BAY HANH (BAN DAY DU 11 MAN HINH)
+================================================================================
+
+1. CHAY 1 CLICK (KHONG CAN CAI POSTGRESQL):
+   - Giai nen (Extract All) file .zip ra thu muc.
+   - Nhap dup chuot vao file: CHAY_NHANH.bat
+   - Trinh duyet tu dong mo: http://localhost:3000/MHDangNhap.html
+   - Neu may chua cai PostgreSQL, he thong tu dong chay voi du lieu mau 25 phong.
+
+2. TAI KHOAN DANG NHAP:
+   - Chu tro:    CT001 / 123456 (toan quyen quan tri 6 man hinh)
+   - Khach thue: KH001 / 123456 (4 man hinh khach thue - Phong 101)
+
+3. KET NOI POSTGRESQL THAT (TUY CHON):
+   createdb -U postgres nhatro_bayhanh
+   psql -U postgres -d nhatro_bayhanh -f database/schema.sql
+   Sau do chay CHAY_NHANH.bat hoac lenh: npm start

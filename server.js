@@ -14,6 +14,7 @@ const PORT = Number(process.env.PORT || 3000);
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'ui')));
+app.use('/ui', express.static(path.join(__dirname, 'ui')));
 
 app.get('/', (req, res) => {
   res.redirect('/MHDangNhap.html');
